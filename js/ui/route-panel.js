@@ -39,14 +39,14 @@
       const pick = button("在地圖上點選");
       const clear = button("清除");
       // 常用地點：點一下就填進還空著的那一格
-      let lastField = from;
+      let lastField = null; // 使用者最後點進去的那一格；沒點過就換終點（手抖點錯終點才改得回來）
       [from, to].forEach((el) => el.addEventListener("focus", () => (lastField = el)));
       const quick = UI.el("div", "route__quick");
       quick.append(UI.el("span", "route__quick-label", "常用地點："));
       R.QUICK_PLACES.forEach((name) => {
         const b = button(name, "chip route__chip");
         b.addEventListener("click", () => {
-          const target = !from.value.trim() ? from : !to.value.trim() ? to : lastField;
+          const target = !from.value.trim() ? from : !to.value.trim() ? to : lastField || to;
           target.value = name;
           if (target === from) myPos = null;
           if (from.value.trim() && to.value.trim()) go.click();
@@ -118,18 +118,26 @@
       from.addEventListener("input", () => (myPos = null));
 
       function draw(r) {
+        if (Math.abs(r.a.lat - r.b.lat) < 0.0003 && Math.abs(r.a.lon - r.b.lon) < 0.0003) {
+          ctx.layer.clearLayers();
+          result.replaceChildren();
+          return say("起點和終點是同一個地方，請換一個終點", true);
+        }
         ctx.layer.clearLayers();
         const pts = ctx.accidents();
         const h = R.routeHazards(r.line, pts, 30);
+        // 先畫一條深色寬線墊底，再畫白邊、彩色線：路線在滿滿的車禍點上也看得清楚（色弱也看得出粗細）
+        L.polyline(r.line, Object.assign({ color: "#0b0f14", weight: 13, opacity: 0.85, interactive: false }, ctx.lineOpts)).addTo(ctx.layer);
+        L.polyline(r.line, Object.assign({ color: "#ffffff", weight: 9, opacity: 0.95, interactive: false }, ctx.lineOpts)).addTo(ctx.layer);
         R.dangerSegments(r.line, h.points, { radius: 30, threshold: "auto" }).forEach((s) => {
-          L.polyline([s.from, s.to], Object.assign({ color: s.danger ? "#ff4fd8" : "#48c3ac", weight: s.danger ? 7 : 5, opacity: 0.9, interactive: false }, ctx.lineOpts)).addTo(ctx.layer);
+          L.polyline([s.from, s.to], Object.assign({ color: s.danger ? "#ff4fd8" : "#1f9d87", weight: s.danger ? 7 : 5, opacity: 1, dashArray: s.danger ? "10 6" : null, interactive: false }, ctx.lineOpts)).addTo(ctx.layer);
         });
         pin(r.a, "起");
         pin(r.b, "終");
         result.replaceChildren();
         result.append(UI.el("p", "route__meta", `起點：${r.a.label || "起點"}　→　終點：${r.b.label || "終點"}`));
         result.append(UI.el("p", "route__sum", R.summaryText(h, ctx.periodLabel())));
-        result.append(UI.el("p", "route__meta", `開車約 ${r.km} 公里、${r.minutes} 分鐘；粉紫色＝這條路上車禍特別密集的路段`));
+        result.append(UI.el("p", "route__meta", `開車約 ${r.km} 公里、${r.minutes} 分鐘；粉紫色虛線＝這條路上車禍特別密集的路段`));
         if (ctx.safety) UI.safetyLines(result, h.points, ctx.safety());
         if (h.top.length) {
           result.append(UI.el("h3", "search__h", "沿路最常出事的地點"));

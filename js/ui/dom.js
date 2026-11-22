@@ -19,8 +19,15 @@
   };
   HotUI.DAY_HOURS = [6, 18]; // 06:00～17:59 算白天
   HotUI.isDay = (hour) => hour >= HotUI.DAY_HOURS[0] && hour < HotUI.DAY_HOURS[1];
+  // 色弱友善（顯示設定）：死亡改橘、受傷改藍——紅綠色弱也分得出橘和藍
+  HotUI.SEV_SHADE_CVD = {
+    death: { day: "#ff9a3c", night: "#e66a00" },
+    injury: { day: "#7fc3ff", night: "#2f7fd9" },
+  };
+  HotUI.cvd = () => typeof document !== "undefined" && document.documentElement.dataset.cvd === "on";
+  HotUI.sevShade = () => (HotUI.cvd() ? HotUI.SEV_SHADE_CVD : HotUI.SEV_SHADE);
   HotUI.sevColor = (severity, hour) => {
-    const shade = HotUI.SEV_SHADE[severity] || HotUI.SEV_SHADE.injury;
+    const shade = HotUI.sevShade()[severity] || HotUI.sevShade().injury;
     return HotUI.isDay(hour) ? shade.day : shade.night;
   };
   // 地圖不在畫面上才捲過去（電腦版地圖固定在左邊，一直看得到，就不用捲）

@@ -985,3 +985,60 @@ html[data-mode="simple"] #timeGroup { flex: 0 1 auto; }
 .tour__hide { font-size: 1rem; }
 .tour .login__btns .auth__btn { font-size: 1.05rem; padding: 8px 20px; min-height: 44px; }
 @media (max-width: 600px) { .tour { padding: 20px; } .tour .login__title { font-size: 1.3rem; } .tour__list { font-size: 1.05rem; } }
+
+/* ===== 2026-11-22 第三輪測試後 ===== */
+/* 目前算的範圍 */
+.scope-line { margin: 0 0 8px; padding: 4px 10px; border-left: 3px solid var(--accent); color: var(--text); font-size: 0.88rem; background: var(--accent-soft); border-radius: 0 6px 6px 0; overflow-wrap: anywhere; }
+.side > .scope-line { margin: 0; }
+/* 小螢幕、字放大：視窗用畫面寬度的百分比算，按鈕可以換行，不會被擠出畫面 */
+.login-dialog { max-width: calc(100% - 16px); max-height: calc(100% - 16px); overflow-y: auto; }
+.tour-dialog { width: min(640px, calc(100% - 24px)); }
+.login__btns { flex-wrap: wrap; row-gap: 8px; }
+.img-viewer, .img-viewer__img { max-width: calc(100% - 8px); }
+.tour__choose { display: grid; gap: 8px; margin: 4px 0 12px; }
+.tour__choose-q { margin: 0; color: var(--text-mut); font-size: 0.95rem; line-height: 1.6; }
+.settings__big.is-on { border-color: var(--accent); background: var(--accent-soft); }
+/* 回報問題按鈕不蓋內容：頁面底部留空間 */
+body { padding-bottom: 72px; }
+/* 查不到的提示框：黃色只留給受傷，改藍色 */
+.search-sum.is-none { background: rgba(56, 189, 248, 0.08); border-color: rgba(56, 189, 248, 0.45); }
+/* 今天的 AI 偵測 */
+.det-today span { display: inline-block; padding: 0 6px; border-radius: 999px; background: #fff; color: #10151d; font-size: 0.72rem; font-weight: 700; line-height: 18px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+/* 危險度等級圖例：外框 */
+.legend__dot--danger { box-shadow: 0 0 0 2px #fff; }
+.legend__dot--warn { outline: 2px dashed #fff; outline-offset: 0; }
+/* 色弱友善：數字卡、篩選的小圓點也換色 */
+html[data-cvd="on"] .dot--death { background: #ff9a3c !important; }
+html[data-cvd="on"] .dot--injury { background: #5aa9ff !important; }
+/* 統一：三張篩選卡一樣高、切換按鈕都是膠囊樣式、排行不再包一層捲動框 */
+.controls { align-items: stretch; }
+.fgroup--fold.is-closed { align-self: stretch; }
+.ana-tabs { display: flex; flex-wrap: wrap; gap: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.ana-tabs button { flex: 1 1 auto; border: 0; border-radius: 999px; background: transparent; color: var(--text-mut); padding: 6px 12px; font: inherit; cursor: pointer; }
+.ana-tabs button.is-on { background: var(--accent); color: #06231d; font-weight: 700; }
+.rank { max-height: none; overflow: visible; }
+.is-focus { outline-width: 2px; box-shadow: none; }
+/* 手機：句子、按鈕不被切斷 */
+@media (max-width: 600px) {
+  .rank-opts { font-size: 0.9rem; }
+  .route__btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .ana-tabs { border-radius: 14px; }
+}
+/* ===== 列印：白底、只印數字、排行、分析圖，可以貼公布欄 ===== */
+.print-only { display: none; }
+@media print {
+  html, body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+  :root { --text: #000; --text-mut: #333; --text-dim: #444; --panel: #fff; --panel-2: #fff; --bg: #fff; --bg-2: #fff; --line: #999; --line-2: #666; --accent: #0b7f6b; --accent-soft: #eef7f5; }
+  .print-only { display: block; }
+  .print-head { margin: 0 0 8px; font-size: 12pt; }
+  .top, .controls, .map-col, .fb-btn, .site-foot, #routePanel, #searchPanel, #detPanel, .panel__btn, #rankTabs, .rank-opts, .simple-bar, dialog, .toast { display: none !important; }
+  .layout { display: block !important; padding: 0 !important; }
+  .side { display: block !important; }
+  .panel, .card, .chart-box { break-inside: avoid; border: 1px solid #999 !important; background: #fff !important; box-shadow: none !important; margin: 0 0 8px; }
+  .rank__btn, .safety-item { background: #fff !important; border: 1px solid #bbb !important; color: #000 !important; }
+  .is-focus { outline: none !important; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #analysisBox { break-before: page; }
+}
+@media (max-width: 860px) { .fb-btn { right: auto; left: 12px; } } /* 手機：移到左下，不擋地圖右下角的圖例按鈕 */
+.fgroup--fold.is-closed { justify-content: center; }

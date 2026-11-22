@@ -68,7 +68,7 @@
         ctx.globalAlpha = it.alpha;
         ctx.beginPath();
         if (it.ring) { // 死亡：菱形（色弱分不出紅黃，靠形狀分）
-          const d = it.r * 1.35;
+          const d = it.r * 1.6; // 菱形加大，色弱的人靠形狀也認得出來
           ctx.moveTo(p.x, p.y - d);
           ctx.lineTo(p.x + d, p.y);
           ctx.lineTo(p.x, p.y + d);
@@ -80,7 +80,7 @@
         ctx.fillStyle = it.fill;
         ctx.fill();
         if (it.ring) { // 死亡點加白框：色弱的人只看顏色分不出死亡和受傷
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 2.2;
           ctx.strokeStyle = "#ffffff";
           ctx.stroke();
         }

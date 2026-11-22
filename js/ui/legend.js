@@ -40,9 +40,9 @@
           box.replaceChildren(UI.el("div", "legend__title", "圖例"));
           if (accView === "safety") {
             box.append(UI.el("div", "legend__sub", "道路危險度（每條路段 0～100，越高越危險）"));
-            box.append(row(dot("#5a189a"), "危險（危險度最高的前 10%）"));
-            box.append(row(dot("#9d4edd"), "注意（接下來的 30%）"));
-            box.append(row(dot("#e0aaff"), "安全（其餘 60%）"));
+            box.append(row(dot("#5a189a", "legend__dot--danger"), "危險（危險度最高的前 10%，白色粗框）"));
+            box.append(row(dot("#9d4edd", "legend__dot--warn"), "注意（接下來的 30%，白色虛線框）"));
+            box.append(row(dot("#e0aaff"), "安全（其餘 60%，沒有框）"));
             box.append(UI.el("div", "legend__note", "圓圈越大＝事故越多；數字＝最危險名次"));
             box.append(UI.el("div", "legend__note", "少於 3 件的路段資料不足，不顯示"));
           }
@@ -71,11 +71,11 @@
             box.append(UI.el("div", "legend__note", "要看每一件車禍，請切到「斑點圖」"));
           } else {
             box.append(UI.el("div", "legend__sub", "車禍斑點圖（一點＝一件事故）"));
-            box.append(row(dot(UI.SEV_SHADE.death.day, "legend__dot--death"), "死亡（白天）"));
-            box.append(row(dot(UI.SEV_SHADE.death.night, "legend__dot--death"), "死亡（晚上）"));
-            box.append(row(dot(UI.SEV_SHADE.injury.day), "受傷（白天）"));
-            box.append(row(dot(UI.SEV_SHADE.injury.night), "受傷（晚上）"));
-            box.append(UI.el("div", "legend__note", "死亡是有白框的菱形◆、受傷是圓點；白天＝06:00～17:59"));
+            box.append(row(dot(UI.sevShade().death.day, "legend__dot--death"), "死亡（白天）"));
+            box.append(row(dot(UI.sevShade().death.night, "legend__dot--death"), "死亡（晚上）"));
+            box.append(row(dot(UI.sevShade().injury.day), "受傷（白天）"));
+            box.append(row(dot(UI.sevShade().injury.night), "受傷（晚上）"));
+            box.append(UI.el("div", "legend__note", (UI.cvd() ? "色弱友善：死亡＝橘色菱形、受傷＝藍色圓點" : "死亡＝紅色有白框的菱形◆、受傷＝黃色圓點") + "；白天＝06:00～17:59"));
           }
           if (region === "hualien") { // 三種身分都會畫 AI 偵測點
             const F = root.HotFilters;

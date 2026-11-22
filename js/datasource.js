@@ -301,11 +301,17 @@
     return { rows, total: Number.isFinite(total) ? total : rows.length };
   }
 
-  async function fetchAllRows(table, columns, orderBy) {
+  async function fetchAllRows(table, columns, orderBy, onProgress) {
     const first = await fetchPage(table, columns, orderBy, 0, true);
     const offsets = [];
     for (let off = PAGE; off < first.total; off += PAGE) offsets.push(off);
-    const rest = await Promise.all(offsets.map((off) => fetchPage(table, columns, orderBy, off, false)));
+    let got = first.rows.length;
+    if (onProgress) onProgress(got, first.total);
+    const rest = await Promise.all(offsets.map((off) => fetchPage(table, columns, orderBy, off, false).then((p) => {
+      got += p.rows.length;
+      if (onProgress) onProgress(got, first.total);
+      return p;
+    })));
     return first.rows.concat(...rest.map((p) => p.rows));
   }
 
@@ -317,7 +323,7 @@
   // 快取版本：資料內容有修正但筆數沒變時（例如 2026-10-15 修正匯入亂碼），把版本加 1 讓瀏覽器重抓
   const CACHE_VERSION = 2;
   const cache = {};
-  function loadAccidents(city) {
+  function loadAccidents(city, onProgress) {
     if (!cache[city]) {
       const A = root.HotAccidents;
       const C = root.HotCache;
@@ -333,7 +339,7 @@
         if (C && C.isFresh(entry, count)) {
           rows = entry.rows;
         } else {
-          rows = await fetchAllRows(table, spec.columns, spec.order);
+          rows = await fetchAllRows(table, spec.columns, spec.order, onProgress);
           if (C) C.put(cacheKey, { count, rows });
         }
         return rows.map(spec.normalize).filter(Boolean);

@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=8f6f1e36">
+  <link rel="stylesheet" href="css/style.css?v=e0575d92">
   <script>
     // 顯示設定（簡易／字大小／風格）在畫面出來前先套上，才不會先閃一下預設樣式
-    try { var ds = JSON.parse(localStorage.getItem("hotspot.display") || "null"); if (ds) ["mode", "font", "theme"].forEach(function (k) { if (typeof ds[k] === "string") document.documentElement.dataset[k] = ds[k]; }); } catch (e) {}
+    try { var ds = JSON.parse(localStorage.getItem("hotspot.display") || "null"); if (ds) ["mode", "font", "theme", "cvd"].forEach(function (k) { if (typeof ds[k] === "string") document.documentElement.dataset[k] = ds[k]; }); } catch (e) {}
   </script>
 </head>
 <body>
@@ -148,6 +148,7 @@
     </div>
   </section>
 
+  <p class="print-only print-head"><b>花蓮縣交通事故通報平台</b>　<span id="printScope"></span></p>
   <main class="layout">
     <div class="map-col">
       <div class="map-head">
@@ -180,6 +181,7 @@
       </div>
     </div>
     <aside class="side">
+      <p class="scope-line" id="cardScope"></p>
       <div class="cards">
         <div class="card card--total"><span id="statTotalLabel">車禍件數</span><b id="statTotal">0</b><em class="card__delta" id="statDelta"></em></div>
         <div class="card"><span id="statDeathsLabel">死亡人數</span><b id="statDeaths">0</b></div>
@@ -204,6 +206,7 @@
       <div class="panel" id="rankPanel">
         <div class="panel__head">
           <h2 id="rankTitle">路段排行</h2>
+          <button type="button" class="panel__btn" id="printBtn" title="印出數字、排行、分析圖（白底，可以貼公布欄）"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>列印</button>
           <button type="button" class="panel__btn" id="aiBtn" hidden>AI 分析這個轄區</button>
           <button type="button" class="panel__btn" id="csvBtn" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>下載報表（CSV）</button>
         </div>
@@ -235,6 +238,7 @@
       <section class="safety-panel" id="safetyPanel" hidden aria-label="道路安全指數排行"></section>
       <div class="chart-box" id="analysisBox" hidden>
         <h2>事故分析</h2>
+        <p class="scope-line" id="anaScope"></p>
         <div class="ana-tabs" id="anaTabs" role="tablist" aria-label="切換分析圖">
           <button type="button" data-tab="hour" role="tab">時段</button>
           <button type="button" data-tab="week" role="tab">星期</button>
@@ -274,11 +278,11 @@
   <script src="js/accidents.js?v=7c0669be"></script>
   <script src="js/detections.js?v=cf21af41"></script>
   <script src="js/weather.js?v=4057796f"></script>
-  <script src="js/roads.js?v=1ee9cc3d"></script>
-  <script src="js/safety.js?v=51186e4e"></script>
+  <script src="js/roads.js?v=c3b7b385"></script>
+  <script src="js/safety.js?v=f7f9d26a"></script>
   <script src="js/route.js?v=13dc41dd"></script>
   <script src="js/analysis.js?v=0ba2e3b5"></script>
-  <script src="js/report.js?v=0c2c5c84"></script>
+  <script src="js/report.js?v=123c42a3"></script>
   <script src="js/categories.js?v=4ac81d98"></script>
   <script src="js/personas.js?v=baa6c0a4"></script>
   <script src="js/roles.js?v=dc9e3676"></script>
@@ -286,28 +290,28 @@
   <script src="js/cctv-roads.js?v=e227588f"></script>
   <script src="js/cameras.js?v=dd2df110"></script>
   <script src="js/cache.js?v=68c050c3"></script>
-  <script src="js/datasource.js?v=1c671fe8"></script>
-  <script src="js/ui/dom.js?v=be103c41"></script>
+  <script src="js/datasource.js?v=0640d154"></script>
+  <script src="js/ui/dom.js?v=500b65d3"></script>
   <script src="js/ui/image-viewer.js?v=6a8a30bc"></script>
-  <script src="js/ui/legend.js?v=60902cb6"></script>
-  <script src="js/ui/spot-layer.js?v=b2d0bb5a"></script>
+  <script src="js/ui/legend.js?v=66e74c1a"></script>
+  <script src="js/ui/spot-layer.js?v=d694030a"></script>
   <script src="js/ui/map-sheet.js?v=0224d1ad"></script>
   <script src="js/ui/weather-layer.js?v=7f4001f8"></script>
   <script src="js/ui/rankings.js?v=a7a8d6e5"></script>
   <script src="js/ui/detections-list.js?v=5b567c41"></script>
-  <script src="js/ui/search-panel.js?v=101b9c8c"></script>
+  <script src="js/ui/search-panel.js?v=0e0ca7f8"></script>
   <script src="js/ui/cameras-layer.js?v=9279e906"></script>
   <script src="js/ui/fill-form.js?v=89452058"></script>
   <script src="js/ui/login.js?v=34089b34"></script>
   <script src="js/ui/write-card.js?v=9a17d65e"></script>
-  <script src="js/ui/route-panel.js?v=705439a0"></script>
+  <script src="js/ui/route-panel.js?v=e30ad1f0"></script>
   <script src="js/ui/ai-dialog.js?v=b52b4075"></script>
-  <script src="js/ui/tour.js?v=f0e09822"></script>
-  <script src="js/ui/settings.js?v=9686a9da"></script>
+  <script src="js/ui/tour.js?v=8cabaa23"></script>
+  <script src="js/ui/settings.js?v=d67103f9"></script>
   <script src="js/ui/feedback.js?v=ffc8bfd3"></script>
   <script src="js/ui/admin-view.js?v=9eed7384"></script>
   <script src="js/detect-client.js?v=40c825a4"></script>
   <script src="js/ui/detect-console.js?v=d842bdb7"></script>
-  <script src="js/heatmap.js?v=da95bcec"></script>
+  <script src="js/heatmap.js?v=432cee6a"></script>
 </body>
 </html>

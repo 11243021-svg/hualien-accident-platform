@@ -49,6 +49,7 @@
     query: "",
     selectedRoadKey: null,
     filtersOpen: false, // 「看哪種」預設收起
+    rankTab: "safety", // 右側排行：safety＝最該優先改善（預設，跟簡易模式一樣）、count＝事故最多
     safetyPick: "", // 危險度排行目前點的那一條（加框）
     roadPick: "", // 查詢結果裡選的那一條路段（roadKey）；空＝看全部同名路段
     accView: "spot", // 車禍呈現方式：spot＝斑點圖（每件事故一個點，預設）、heat＝熱度圖
@@ -189,7 +190,9 @@
     const accRoute = (useYears ? routeBase.filter((ev) => R.inPeriodYears(ev, app.period, span.end)) : routeBase).filter(inTime);
     // 道路安全指數：全縣一起算（不受鄉鎮、路名搜尋影響，同一條路在哪裡看分數都一樣）；
     // 件數、嚴重程度跟著期間、嚴重度、天候、型態、時段；趨勢用「不受期間篩選」的資料比近一年 vs 前一年
-    const safetyAll = window.HotSafety.scoreRoads(accRoute, routeBase.filter(inTime), lastAccidentTs(accAll));
+    const trendEnd = app.period.kind === "year" ? `${app.period.y}-12-31T23:59:59` : lastAccidentTs(accAll);
+    const safetyAll = window.HotSafety.scoreRoads(accRoute, routeBase.filter(inTime), trendEnd)
+      .map((r) => Object.assign(r, { road: R.normRoad(r.road) })); // 「吉興路1段」→「吉興路一段」，跟其他地方寫法一致
     const keys = app.query ? new Set(acc.map((e) => e.roadKey)) : null;
     const safety = safetyAll.filter((r) => (!app.town || r.town === app.town) && (!keys || keys.has(r.key)));
     // 事故分析：年度趨勢固定看全部年份（不套期間）；鄉鎮比較固定看全部鄉鎮（不套鄉鎮），其他條件照算
@@ -651,7 +654,7 @@
 
   // ===== 道路安全指數 =====
   const SAFETY_COLOR = { danger: "#5a189a", warn: "#9d4edd", safe: "#e0aaff" };
-  const SAFETY_TEXT = "危險度 0～100，越高越危險：事故件數 40%＋嚴重程度（死亡×10、受傷×1）40%＋近一年趨勢 20%。危險度最高的前 10% 路段標「危險」，接下來 30% 標「注意」";
+  const SAFETY_TEXT = "危險度 0～100，越高越危險：事故件數 40%＋嚴重程度（死亡×30、受傷×1）50%＋近一年趨勢 10%。危險度最高的前 10% 路段標「危險」，接下來 30% 標「注意」";
   const danger = (r) => (r.score === null ? null : 100 - r.score); // 安全指數反過來，一般人比較直覺
 
   function safetyPopup(r) {
@@ -683,7 +686,9 @@
       const m = L.circleMarker([r.lat, r.lon], {
         ...PANES.road,
         radius: Math.max(6, Math.round(R.circleRadius(r.count, max) * scale)),
-        color, weight: 1, fillColor: color, fillOpacity: 0.55,
+        // 等級除了紫色深淺，也用外框分：危險＝白色粗框、注意＝白色虛線、安全＝沒有框（色弱也分得出來）
+        ...(r.level.key === "danger" ? { color: "#ffffff", weight: 3 } : r.level.key === "warn" ? { color: "#ffffff", weight: 2, dashArray: "4 4" } : { color, weight: 1 }),
+        fillColor: color, fillOpacity: 0.55,
       });
       m.bindTooltip(() => el("span", null, `${r.town} ${r.road}：危險度 ${danger(r)}・${r.level.label}`), TIP_OPTS);
       m.on("click", () => openPopup(r.lat, r.lon, safetyPopup(r)));
@@ -702,7 +707,7 @@
   // 沒有右側排行的畫面（交通警察隊）：安全指數排行放地圖下方
   function renderSafetyPanel() {
     const box = $("safetyPanel");
-    box.hidden = app.accView !== "safety" || P.visibility(app.persona).panels.rankPanel;
+    box.hidden = app.accView !== "safety" || P.visibility(app.persona).panels.rankPanel; // 交通警察隊沒有右側排行：切到安全指數時放這裡
     if (box.hidden || !view) return;
     box.replaceChildren(el("h2", "safety-panel__title", "最該優先改善的路段"));
     safetyList(box);
@@ -712,7 +717,8 @@
   function safetyList(box) {
     const all = view.safety.filter((r) => r.score !== null);
     const rows = all.slice(0, 10);
-    box.append(el("p", "safety-panel__note", `把出事次數、死傷嚴重程度、近一年有沒有變多一起算成「危險度」0～100，越高越該先改善（所以不一定是出事最多的路排第一）。前 10 名（共 ${all.length.toLocaleString()} 條有分數）`));
+    box.append(el("p", "safety-panel__note", `把出事次數、死傷（死亡特別加重）、近一年有沒有變多一起算成「危險度」0～100，越高越該先改善，所以不一定是出事最多的路排第一。` +
+      (all.length > 10 ? `前 10 名（共 ${all.length.toLocaleString()} 條有分數）` : `共 ${all.length} 條有分數`)));
     if (!rows.length) {
       box.append(el("p", "search__hint", "這個條件下沒有足夠的事故資料（每條路段至少要 3 件才會計算）"));
       return;
@@ -746,12 +752,10 @@
   // 查路名時：查到的車禍裡最常出事的 3 個路口／門牌，地圖上標「熱點」，第 1 名直接寫出來
   function drawSearchSpots() {
     if (!app.query || app.selectedRoadKey || !view.acc.length) return;
-    const g = R.aggregateRoads(view.acc.map((e) => Object.assign({}, e, { roadKey: "q" })), "count")[0];
-    if (!g || !g.topSpots.length) return;
-    g.topSpots.forEach((sp, i) => {
+    UI.topSpotsByTown(view.acc).forEach((sp, i) => {
       const icon = L.divIcon({ className: "spot-pin" + (i === 0 ? " spot-pin--top" : ""), html: el("span", null, `熱點${i + 1}`), iconSize: [46, 20] });
       const mk = L.marker([sp.lat, sp.lon], { icon, pane: "rankPane", keyboard: false, zIndexOffset: 2000 - i })
-        .bindTooltip(() => el("span", null, `${i === 0 ? "最常出事：" : ""}${sp.spot}（${sp.count} 件）`), Object.assign({}, TIP_OPTS, { permanent: i === 0, direction: "top", offset: [0, -12] }))
+        .bindTooltip(() => el("span", null, `${i === 0 ? "最常出事：" : ""}${sp.label}（${sp.count} 件）`), Object.assign({}, TIP_OPTS, { permanent: i === 0, direction: "top", offset: [0, -12] }))
         .addTo(roadLayer);
       if (i === 0) mk.openTooltip();
     });
@@ -801,12 +805,23 @@
         r.topSpots.forEach((sp, i) => {
           const icon = L.divIcon({ className: "spot-pin", html: el("span", null, `熱點${i + 1}`), iconSize: [46, 20] });
           L.marker([sp.lat, sp.lon], { icon, pane: "rankPane", keyboard: false })
-            .bindTooltip(() => el("span", null, `${sp.spot}（${sp.count} 件）`), TIP_OPTS)
+            .bindTooltip(() => el("span", null, `${R.spotLabel(sp.spot)}（${sp.count} 件）`), TIP_OPTS)
             .addTo(roadLayer);
         });
       }
     });
     restack();
+  }
+
+  // 偵測時間 → 「今天」「昨天」「3 天前」「11-03」
+  function agoText(ts) {
+    const today = D.taiwanDate();
+    const day = ts.slice(0, 10);
+    if (day === today) return "今天";
+    const diff = Math.round((Date.parse(today) - Date.parse(day)) / 86400000);
+    if (diff === 1) return "昨天";
+    if (diff > 1 && diff < 30) return `${diff} 天前`;
+    return day.slice(5);
   }
 
   function drawDetections() {
@@ -823,7 +838,11 @@
           : { fillOpacity: 0.95, color: "#ffffff", weight: 2 };
       const style = Object.assign({ radius: 8, fillColor: color }, look, PANES.det);
       const m = L.circleMarker([ev.lat, ev.lon], style);
-      m.bindTooltip(() => el("span", null, `${sim ? "［模擬］" : testing ? "［測試］" : ""}${shortTime(ev.ts)}　${F.KIND_LABEL[ev.kind]}`), TIP_OPTS);
+      const ago = agoText(ev.ts);
+      m.bindTooltip(() => el("span", null, `${sim ? "［模擬］" : testing ? "［測試］" : ""}${ago}（${shortTime(ev.ts)}）　${F.KIND_LABEL[ev.kind]}`), TIP_OPTS);
+      if (!sim && ago === "今天") { // 今天的偵測：旁邊寫「今天」，一眼看出是現在的事
+        L.marker([ev.lat, ev.lon], { icon: L.divIcon({ className: "det-today", html: el("span", null, "今天"), iconSize: [38, 18], iconAnchor: [-8, 22] }), interactive: false, keyboard: false }).addTo(detLayer);
+      }
       m.on("click", () => focusDetection(ev)); // 先放大到街道，交通警察隊才看得清楚、好判斷
       m.on("mouseover", () => m.setStyle({ radius: 12 }));
       m.on("mouseout", () => m.setStyle(style));
@@ -875,7 +894,7 @@
     $("statTotal").textContent = view.acc.length.toLocaleString();
     $("statDeaths").textContent = view.acc.reduce((s, e) => s + (e.deaths || 0), 0).toLocaleString();
     $("statInjuries").textContent = view.acc.reduce((s, e) => s + (e.injuries || 0), 0).toLocaleString();
-    if (!view.compare) return;
+    if (!view.compare || !view.acc.length) return; // 查不到東西時不寫「增加 0 件（+0%）」
     if (view.compare.previous === null) {
       delta.textContent = "沒有更早的資料可以比較";
       return;
@@ -892,7 +911,7 @@
     Object.entries(vis.panels).forEach(([id, on]) => ($(id).hidden = !on));
     if (vis.panels.rankPanel) {
       // 兩份排行放同一個面板、用頁籤切換：「事故最多」只看次數；「最該優先改善」再加上嚴重程度與趨勢
-      const safetyTab = app.accView === "safety" || isSimple(); // 簡易模式只留一份「最危險的路」
+      const safetyTab = app.rankTab === "safety" || isSimple(); // 簡易模式只留一份「最危險的路」
       document.querySelectorAll("#rankTabs button").forEach((b) => setPressed(b, (b.dataset.rank === "safety") === safetyTab));
       $("rankCount").hidden = safetyTab;
       $("rankSafety").hidden = !safetyTab;
@@ -900,7 +919,10 @@
         $("rankSafety").replaceChildren();
         safetyList($("rankSafety"));
       } else {
-        const notes = [`依${R.METRIC_LABEL[app.metric]}排名，點一條路會在地圖上標出它和最常出事的地方。前 10 名（共 ${view.roads.length.toLocaleString()} 條出事 ${app.minCount} 次以上）`];
+        const n = view.roads.length;
+        const notes = [`依${R.METRIC_LABEL[app.metric]}排名，點一條路會在地圖上標出它和最常出事的地方。` +
+          (n > 10 ? `前 10 名（共 ${n.toLocaleString()} 條出事 ${app.minCount} 次以上）` : `共 ${n} 條出事 ${app.minCount} 次以上`) +
+          "。這裡只看件數；要看「該先改善哪條」請按「最該優先改善」（再加上死傷和趨勢）"];
         if (app.village) notes.push("車禍資料沒有里別，路段以鄉鎮統計；里別只篩選 AI 偵測事件");
         UI.rankings.render($("rankList"), $("rankNote"), view.roads, { metric: app.metric, selectedKey: app.selectedRoadKey, note: notes.join("。") }, pickRoad);
       }
@@ -932,17 +954,18 @@
   }
 
   // ===== 事故分析：一個框、六個分頁（老師 11/9：管理單位和民眾關心的數據做成圖）=====
-  let ANA_TEAL = "#48c3ac", ANA_TOP = "#f5c518", ANA_SEL = "#f2f6fa"; // 紅色只留給「死亡」；前幾名用金色（跟排行金牌同一個意思），選中的鄉鎮用白色
+  let ANA_TEAL = "#48c3ac", ANA_TOP = "#f2f6fa", ANA_SEL = "#38bdf8"; // 紅色只留給死亡、黃色只留給受傷；前幾名用白色，選中的鄉鎮用天藍色
   const TICK = { color: "#a2b0c0" };
   const GRID = { color: "rgba(255,255,255,0.08)" };
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   // 圖表顏色跟著畫面風格（深色／淺色／高對比）
   function themeCharts() {
     const light = document.documentElement.dataset.theme === "light";
-    ANA_TOP = light ? "#b7860b" : "#f5c518";
-    ANA_SEL = cssVar("--text") || "#f2f6fa";
+    const printing = document.documentElement.dataset.printing === "1";
+    ANA_TOP = printing ? "#1a1a1a" : cssVar("--text") || "#f2f6fa"; // 黃色只留給「受傷」，「最多」用跟文字同色；列印在白紙上改深色
+    ANA_SEL = "#38bdf8"; // 選中的鄉鎮：天藍色
     ANA_TEAL = cssVar("--accent") || "#48c3ac";
-    TICK.color = cssVar("--text-mut") || "#a2b0c0";
+    TICK.color = printing ? "#333333" : cssVar("--text-mut") || "#a2b0c0";
     GRID.color = document.documentElement.dataset.theme === "light" ? "rgba(0,0,0,0.1)" : "rgba(255,255,255,0.08)";
   }
   const shortLabel = (n) => function (v) { const s = this.getLabelForValue(v); return s.length > n ? s.slice(0, n) + "…" : s; };
@@ -971,7 +994,7 @@
         if (top.includes(h)) return on ? ANA_TOP : "rgba(150,160,175,0.35)";
         return on ? ANA_TEAL : "rgba(72,195,172,0.22)";
       });
-      const topWord = "金色";
+      const topWord = (document.documentElement.dataset.theme === "light" ? "深色" : "白色");
       if (app.time.mode !== "all") { // 選了時段：結論講選到的時段，圖仍顯示全天方便比較
         const inSel = hours.map((n, h) => (F.isHourHighlighted(h, app.time) ? n : 0));
         const total = inSel.reduce((s, n) => s + n, 0);
@@ -986,7 +1009,7 @@
     if (tab === "week") {
       const c = AN.weekdayCounts(view.acc);
       const top = AN.topIndexes(c, 1);
-      return { lead: AN.weekdayText(c), note: "金色＝最多的一天", config: barChart(AN.WEEKDAYS.map((d) => "週" + d), c, c.map((_, i) => (top.includes(i) ? ANA_TOP : ANA_TEAL))) };
+      return { lead: AN.weekdayText(c), note: `${(document.documentElement.dataset.theme === "light" ? "深色" : "白色")}＝最多的一天`, config: barChart(AN.WEEKDAYS.map((d) => "週" + d), c, c.map((_, i) => (top.includes(i) ? ANA_TOP : ANA_TEAL))) };
     }
     if (tab === "year") {
       const rows = AN.yearlyStats(view.yearBase);
@@ -1014,7 +1037,7 @@
       const rows = AN.townCounts(view.townBase);
       return {
         lead: AN.townText(rows, app.town),
-        note: "固定比較全部鄉鎮；金色＝前 3 名" + (app.town ? `；白色＝目前選的「${app.town}」` : "；上方選了鄉鎮，那一條會變白色"),
+        note: `固定比較全部鄉鎮；${(document.documentElement.dataset.theme === "light" ? "深色" : "白色")}＝前 3 名` + (app.town ? `；天藍色＝目前選的「${app.town}」` : "；上方選了鄉鎮，那一條會變天藍色"),
         tall: true,
         config: barChart(rows.map((r) => r.town), rows.map((r) => r.count), rows.map((r, i) => (r.town === app.town ? ANA_SEL : i < 3 ? ANA_TOP : ANA_TEAL)), true),
       };
@@ -1023,7 +1046,7 @@
       const r = A.topCauses(view.acc, 10);
       return {
         lead: r.top.length ? `最常見的原因是「${r.top[0].cause}」（${r.top[0].count.toLocaleString()} 件）。` : "",
-        note: "金色＝前 3 名" + (r.unknown ? `；另有 ${r.unknown.toLocaleString()} 件未提供肇因（110 年官方資料無此欄位）` : ""),
+        note: `${(document.documentElement.dataset.theme === "light" ? "深色" : "白色")}＝前 3 名` + (r.unknown ? `；另有 ${r.unknown.toLocaleString()} 件未提供肇因（110 年官方資料無此欄位）` : ""),
         tall: true,
         config: barChart(r.top.map((x) => x.cause), r.top.map((x) => x.count), r.top.map((_, i) => (i < 3 ? ANA_TOP : ANA_TEAL)), true),
       };
@@ -1031,7 +1054,7 @@
     const r = AN.typeCounts(view.acc); // 事故型態
     return {
       lead: AN.typeText(r),
-      note: "金色＝前 3 名" + (r.unknown ? `；另有 ${r.unknown.toLocaleString()} 件未提供事故型態（110 年官方資料無此欄位）` : ""),
+      note: `${(document.documentElement.dataset.theme === "light" ? "深色" : "白色")}＝前 3 名` + (r.unknown ? `；另有 ${r.unknown.toLocaleString()} 件未提供事故型態（110 年官方資料無此欄位）` : ""),
       tall: true,
       config: barChart(r.rows.map((x) => x.type), r.rows.map((x) => x.count), r.rows.map((_, i) => (i < 3 ? ANA_TOP : ANA_TEAL)), true),
     };
@@ -1093,6 +1116,9 @@
     setChecks("kind", (v) => app.kinds.has(v));
     $("typeCount").textContent = app.types.size ? `（已選 ${app.types.size}）` : "";
     $("townSel").value = app.town;
+    // 車禍資料只到鄉鎮、沒有里：里選單只給交通警察隊（篩 AI 偵測）用，其他畫面拿掉，才不會選了里數字卻沒變
+    $("villageSel").hidden = app.persona !== "police";
+    if (app.persona !== "police" && app.village) app.village = "";
     $("villageSel").value = app.village;
     $("metricSel").value = app.metric;
     $("minCount").value = String(app.minCount);
@@ -1182,7 +1208,7 @@
     const add = (text, remove) => out.push({ text, remove });
     if (app.town) add(app.town, () => { app.town = ""; app.village = ""; fillVillages(); });
     if (app.village) add(app.village, () => (app.village = ""));
-    if (app.query) add(`查詢：${app.query}`, () => { app.query = ""; $("searchInput").value = ""; });
+    if (app.query) add(`查詢：${app.roadPick || app.query}`, () => { app.query = ""; app.roadPick = ""; $("searchInput").value = ""; });
     if (hasYears() && !isDefaultPeriod()) add(periodText(), () => (app.period = defaultPeriod()));
     if (app.time.mode === "period") add(F.PERIODS[app.time.period].label, () => { app.time.mode = "all"; app.time.period = null; });
     if (app.time.mode === "hour") add(pad2(app.time.hour) + ":00", () => { stopPlay(); app.time.mode = "all"; });
@@ -1367,6 +1393,8 @@
     renderCards();
     renderRange();
     renderPanels();
+    $("anaScope").textContent = scopeText();
+    $("cardScope").textContent = scopeText();
     renderControls();
     renderSearchSummary();
     const empty = !(view.acc.length > 0 || view.det.length > 0);
@@ -1400,6 +1428,7 @@
     if (!SIMPLE_TABS.includes(app.anaTab)) app.anaTab = "hour";
   }
   function onDisplayChange(s, key) {
+    if (key === "cvd") accDrawn = null; // 點的顏色要重算
     if (key === "mode") {
       if (s.mode === "simple") enterSimple();
       else app.accView = loadAccView();
@@ -1543,6 +1572,16 @@
     UI.showMap($("map"));
   }
 
+  // 目前算的範圍：「花蓮・吉安鄉・中山路・最近 1 年（114 年）・全天」（事故分析、數字卡上方都寫，拿到數字才知道是算誰）
+  function scopeText() {
+    const parts = [REGION_LABEL[app.region], app.town || "全部鄉鎮"];
+    if (app.roadPick) parts.push(app.roadPick);
+    else if (app.query) parts.push(`路名「${app.query}」`);
+    if (hasYears()) parts.push(periodText());
+    parts.push(timeText());
+    return "範圍：" + parts.join("・");
+  }
+
   // 搜尋框下方一句話：查到幾件、查不到怎麼辦（使用者測試：按查詢後看不出有沒有反應）
   function renderSearchSummary() {
     const box = $("searchSummary");
@@ -1561,6 +1600,11 @@
       return;
     }
     box.className = "search-sum is-none";
+    const all = data.accidents[app.region] || [];
+    if (all.some((e) => R.matchRoad(e, app.query))) { // 路名沒打錯，是鄉鎮、期間、時段等其他條件太窄
+      box.append(`「${app.query}」有車禍紀錄，但加上目前其他條件（${activeConditions().filter((c) => !/查詢/.test(c.text)).map((c) => c.text).join("、") || "期間"}）後是 0 件。可以放寬條件，或按「全部重設」。`);
+      return;
+    }
     box.append(R.noResultText(app.query, label));
     const sug = suggestFor(app.query);
     if (sug.length) {
@@ -1579,8 +1623,14 @@
     stopPlay(true);
     closePopup();
     const q = R.normalizeQuery(text);
-    if (!q) { // 什麼都沒打：不查，提醒一聲
+    if (!q) { // 什麼都沒打：清掉原本的路名條件（輸入框跟條件才對得上），再提醒一聲
       $("searchInput").value = "";
+      if (app.query) {
+        app.query = "";
+        app.roadPick = "";
+        render();
+        saveHash(true);
+      }
       $("searchInput").focus();
       const box = $("searchSummary");
       box.hidden = false;
@@ -1653,7 +1703,7 @@
   function downloadCsv() {
     if (!view) return;
     const now = new Date();
-    if (app.accView === "safety" || isSimple()) {
+    if (app.rankTab === "safety" || isSimple()) {
       const rows = view.safety.filter((r) => r.score !== null);
       if (!rows.length) return;
       return saveCsv(RP.toSafetyCsv(rows, {
@@ -1818,11 +1868,12 @@
       return true;
     }
     const t0 = Date.now();
-    const tick = () => showRegionMsg(`${REGION_LABEL[region]}車禍資料下載中（${Math.round((Date.now() - t0) / 1000)} 秒）…第一次打開比較久，之後會快很多`, true);
+    let got = 0, total = 0;
+    const tick = () => showRegionMsg(`${REGION_LABEL[region]}車禍資料下載中${total ? `：${got.toLocaleString()} / ${total.toLocaleString()} 筆（${Math.round((got / total) * 100)}%）` : "…"}（${Math.round((Date.now() - t0) / 1000)} 秒）。第一次打開比較久，之後會快很多`, true);
     tick();
     const timer = setInterval(tick, 1000);
     try {
-      data.accidents[region] = C.annotateAccidents(R.annotateAccidents(await window.HotData.loadAccidents(region), region));
+      data.accidents[region] = C.annotateAccidents(R.annotateAccidents(await window.HotData.loadAccidents(region, (g, t) => { got = g; total = t; tick(); }), region));
       hideRegionMsg();
       return true;
     } catch (err) {
@@ -1889,8 +1940,9 @@
     };
     document.querySelectorAll("#accViewSeg button").forEach((b) => b.addEventListener("click", () => setAccView(b.dataset.accview)));
     document.querySelectorAll("#rankTabs button").forEach((b) => b.addEventListener("click", () => {
-      const want = b.dataset.rank === "safety" ? "safety" : (app.accView === "safety" ? lastMapView : app.accView);
-      if (want !== app.accView) setAccView(want);
+      app.rankTab = b.dataset.rank === "safety" ? "safety" : "count";
+      app.selectedRoadKey = null;
+      render();
     }));
     document.querySelectorAll("#personaSeg button").forEach((b) =>
       b.addEventListener("click", () => {
@@ -1948,6 +2000,7 @@
       render();
       saveHash(true);
       if (!view) return; // 地區資料還在載入或載入失敗
+      if (app.query) showToast(`還有路名「${app.query}」的條件：數字只算${app.town || "全部鄉鎮"}的這條路。要看整個鄉鎮，請按搜尋框旁的「清除」。`, 8000);
       const pts = view.acc.length ? view.acc : view.det;
       if (app.town) fitTo(pts, 14);
     });
@@ -2003,6 +2056,19 @@
     $("accViewHelp").addEventListener("click", () =>
       showToast("斑點圖：一個點＝一件車禍，看得出每件事故的位置。熱度圖：把車禍多的地方畫成一片顏色，越紅＝越密集。安全指數：每條路段的危險度 0～100（越高越危險），依事故件數、嚴重程度、近一年趨勢計算，右邊排行有最危險前 10 名。", 10000));
     $("csvBtn").addEventListener("click", downloadCsv);
+    // 列印前把圖表換成白紙看得清楚的顏色，印完換回來
+    window.addEventListener("beforeprint", () => {
+      document.documentElement.dataset.printing = "1";
+      if (view) renderAnalysis();
+    });
+    window.addEventListener("afterprint", () => {
+      delete document.documentElement.dataset.printing;
+      if (view) renderAnalysis();
+    });
+    $("printBtn").addEventListener("click", () => {
+      $("printScope").textContent = `${scopeText()}　列印時間：${new Date().toLocaleString("zh-TW", { hour12: false })}`;
+      window.print();
+    });
     $("aiBtn").addEventListener("click", runAiAnalysis);
     $("timeToggle").addEventListener("click", () => {
       timeOpen = !timeOpen;
@@ -2126,8 +2192,25 @@
     bindControls();
     writeCard = UI.writeCard.create($("writeCard"), focusDetection);
     aiDialog = UI.aiDialog.create($("aiDialog"));
-    const tour = UI.tour.create($("tourDialog"), $("helpBtn"));
-    const settings = UI.settings.create($("settingsDialog"), $("settingsBtn"), onDisplayChange);
+    let settings = null;
+    // 使用說明最後一頁：直接選「簡單看看／完整功能」（不再另外跳顯示設定視窗）
+    const chooser = (close) => {
+      const box = el("div", "tour__choose");
+      box.append(el("p", "tour__choose-q", "你想怎麼看？（之後可以按右上角「顯示設定」改，也能調字的大小、色弱友善）"));
+      [["simple", "簡單看看", "四個大按鈕、大字，直接查路況"], ["full", "完整功能", "所有篩選、圖表、排行"]].forEach(([mode, title, sub]) => {
+        const b = el("button", "settings__big" + (document.documentElement.dataset.mode === mode ? " is-on" : ""));
+        b.type = "button";
+        b.append(el("b", null, title), el("span", null, sub));
+        b.addEventListener("click", () => {
+          settings.chooseMode(mode);
+          close();
+        });
+        box.append(b);
+      });
+      return box;
+    };
+    const tour = UI.tour.create($("tourDialog"), $("helpBtn"), { chooser });
+    settings = UI.settings.create($("settingsDialog"), $("settingsBtn"), onDisplayChange);
     if (isSimple()) enterSimple();
     bindSimpleBar();
     UI.feedback.create($("feedbackDialog"), $("feedbackBtn"), pageText);
@@ -2193,8 +2276,8 @@
     }
     window.addEventListener("popstate", () => applyHash());
     refreshAccuracy();
-    // 打開網站：先跳使用說明（勾「今天不再顯示」就今天不跳）；第一次來，看完說明再選顯示設定
-    if (!tour.maybeOpen(() => settings.maybeFirst())) settings.maybeFirst();
+    // 第一次來：跳使用說明，最後一頁直接選模式；之後打開網站不再自動跳
+    tour.maybeOpen();
     const saved = await sessionPromise; // 上次登入還沒登出：直接進該身分的畫面
     if (saved) await setSession(saved);
     window.HotData.subscribeEvents(onNewDetection, applyUpdate);

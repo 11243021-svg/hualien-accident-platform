@@ -53,7 +53,9 @@
   }
 
   // 前 3 個最常出事的地點 → 「建國路一段與北昌五街口 3 件、…」
-  const spotsText = (spots) => (spots || []).map((x) => `${x.spot} ${x.count} 件`).join("、");
+  // 只寫「林森路口」（原始資料沒寫跟哪條路交叉）→「林森路某路口（沒寫交叉路名）」，才不會被當成某個特定路口
+  const spotLabel = (spot) => (/^[^與\s]+口$/.test(spot || "") ? `${spot.slice(0, -1)}某路口（原始資料沒寫交叉路名）` : spot || "");
+  const spotsText = (spots) => (spots || []).map((x) => `${spotLabel(x.spot)} ${x.count} 件`).join("、");
 
   function annotateAccidents(list, region) {
     list.forEach((ev) => {
@@ -259,6 +261,9 @@
     if (!q) return false;
     // 「建國路」會符合「建國路二段」，「建國路2段」也找得到「建國路二段」；也接受鄉鎮名（「吉安鄉」）
     if (norm(`${ev.town || ""}${ev.road || ""}`).includes(q)) return true;
+    // 只打路名（「花蓮市中山路」）就只看路名，不比對完整地址：
+    // 不然「中央路三段與中山路口」這種路口地址也會被算進中山路（使用者測試 11/22：1,788 vs 1,301 件）
+    if (!/[巷弄號與]/.test(q)) return false;
     // 巷弄、門牌要比對完整地址；地址寫「中正路1段126巷」，只打「中正路126巷」也算。
     // 但有指定段（「建國路二段」）就一定要同一段，不能因為去掉「段」就把一段也找出來
     const place = norm(`${ev.place || ""}${ev.address || ""}`);
@@ -330,7 +335,7 @@
   }
 
   const api = {
-    TIERS, METRIC_LABEL, extractRoad, normRoad, roadBase, roadKey, spotOf, spotsText, annotateAccidents, annotateDetections,
+    TIERS, METRIC_LABEL, extractRoad, normRoad, roadBase, roadKey, spotOf, spotLabel, spotsText, annotateAccidents, annotateDetections,
     metricValue, tierOf, aggregateRoads, circleRadius, roadLimit, visibleRoads, zoomScale, spotScale, nearestPoint, pointsAt, matchRoad, noResultText, towns, villages, dataYears, inLastYears, comparePrev,
     inPeriodYears, compareYear, denseBounds, normalizeQuery, suggestRoads, editDistance, QUERY_MAX,
   };

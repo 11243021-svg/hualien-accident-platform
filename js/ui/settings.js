@@ -7,8 +7,9 @@
     mode: { label: "模式", items: [["simple", "簡易", "地圖＋四個大按鈕，只留最常用的"], ["full", "完整", "所有篩選、圖表、排行都看得到"]] },
     font: { label: "字的大小", items: [["normal", "標準"], ["large", "大"], ["xlarge", "特大"]] },
     theme: { label: "畫面風格", items: [["dark", "深色"], ["light", "淺色"], ["contrast", "高對比"]] },
+    cvd: { label: "顏色", items: [["off", "標準", "紅色＝死亡、黃色＝受傷"], ["on", "色弱友善", "橘色菱形＝死亡、藍色圓點＝受傷（紅綠色弱也分得出來）"]] },
   };
-  const DEFAULT = { mode: "full", font: "normal", theme: "dark" };
+  const DEFAULT = { mode: "full", font: "normal", theme: "dark", cvd: "off" };
   const valid = (k, v) => OPTIONS[k].items.some(([x]) => x === v);
 
   function load() {
@@ -75,7 +76,7 @@
           g.append(seg);
           const hint = o.items.find(([v]) => v === s[k])[2];
           if (hint) g.append(UI.el("p", "settings__hint", hint));
-          if (k === "theme") g.append(UI.el("p", "settings__hint", "地圖固定用深色底，紅色、黃色的事故點才看得清楚。"));
+          if (k === "theme") g.append(UI.el("p", "settings__hint", "地圖固定用深色底，事故點才看得清楚。"));
           box.append(g);
         });
         const btns = UI.el("div", "login__btns");
@@ -96,6 +97,12 @@
       return {
         get: () => s,
         set,
+        // 使用說明最後一頁用：選模式（簡單看看／完整功能），會記住
+        chooseMode(mode) {
+          if (mode === "simple" && s.font === "normal") set("font", "large");
+          if (s.mode === mode) save(s);
+          else set("mode", mode);
+        },
         // 第一次來：打開顯示設定讓使用者選（看完使用說明之後）
         maybeFirst() {
           if (!firstTime || load()) return false;

@@ -7,7 +7,9 @@
     if (!safety || !safety.size) return;
     const counts = new Map();
     acc.forEach((e) => e.roadKey && counts.set(e.roadKey, (counts.get(e.roadKey) || 0) + 1));
-    const rows = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => safety.get(k)).filter((r) => r && r.score !== null).slice(0, 3);
+    // 先取事故最多的 3 條，再照危險度由高到低排
+    const rows = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => safety.get(k)).filter((r) => r && r.score !== null).slice(0, 3)
+      .sort((a, b) => a.score - b.score);
     if (!rows.length) return;
     bodyEl.append(UI.el("h3", "search__h", "道路危險度（0～100，越高越危險）"));
     const ul = UI.el("ul", "safety-lines");
@@ -17,6 +19,14 @@
       ul.append(li);
     });
     bodyEl.append(ul);
+  };
+
+  // 最常出事的路口：依「鄉鎮＋路口」分開算（光復鄉的中山路一段口不會跟花蓮市的合在一起），前 n 名
+  UI.topSpotsByTown = function (acc, n = 3) {
+    const R = root.HotRoads;
+    const groups = R.aggregateRoads(acc.map((e) => Object.assign({}, e, { roadKey: e.town || "?" })), "count");
+    return groups.flatMap((g) => g.topSpots.map((s) => Object.assign({}, s, { town: g.town, label: `${g.town} ${R.spotLabel(s.spot)}` })))
+      .sort((a, b) => b.count - a.count).slice(0, n);
   };
 
   UI.search = {
@@ -77,11 +87,11 @@
         bodyEl.append(ol);
       }
       const R = root.HotRoads;
-      const spots = R.aggregateRoads(acc.map((e) => Object.assign({}, e, { roadKey: "q" })), "count")[0];
-      if (spots && spots.topSpots.length) {
+      const spotsTop = UI.topSpotsByTown(acc);
+      if (spotsTop.length) {
         bodyEl.append(UI.el("h3", "search__h", "最常出事的路口／門牌"));
         const ol = UI.el("ol", "search__causes");
-        spots.topSpots.forEach((t) => ol.append(UI.el("li", null, `${t.spot}（${t.count} 件）`)));
+        spotsTop.forEach((t) => ol.append(UI.el("li", null, `${t.label}（${t.count} 件）`)));
         bodyEl.append(ol);
       }
       bodyEl.append(UI.el("h3", "search__h", "最近 30 天落石／障礙物"));

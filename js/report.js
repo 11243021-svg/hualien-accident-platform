@@ -1,7 +1,7 @@
 // 里長匯出報表：危險路段轉成 CSV（Excel 打得開的中文），純函式，瀏覽器與 Node 測試共用。
 (function (root) {
   const TIER_LABEL = { high: "高", mid: "中", low: "低" };
-  const HEADER = ["名次", "鄉鎮", "路段", "事故件數", "死亡人數", "受傷人數", "傷亡人數", "等級", "常見肇因", "最常出事地點"];
+  const HEADER = ["名次", "鄉鎮", "路段", "事故件數", "死亡人數", "受傷人數", "傷亡人數", "件數分級（只看件數，不是危險度）", "常見肇因", "最常出事地點"];
   const BOM = "﻿"; // 開頭加這個，Excel 才知道是 UTF-8，中文不會亂碼
   const EOL = "\r\n";
   const pad2 = (n) => String(n).padStart(2, "0");
@@ -24,7 +24,7 @@
   function toCsv(roads, meta) {
     const now = meta.now || new Date();
     const lines = [
-      csvLine(["熱點地圖危險路段報表", meta.region, meta.town || "全部", meta.period, meta.time, `依${meta.metric}`, `至少${meta.minCount}件`, `產生時間 ${stamp(now)}`]),
+      csvLine(["路段事故件數報表（只看件數，不是危險度）", meta.region, meta.town || "全部", meta.period, meta.time, `依${meta.metric}`, `至少${meta.minCount}件`, `產生時間 ${stamp(now)}`]),
       csvLine(HEADER),
     ];
     roads.forEach((r, i) => {
@@ -38,7 +38,7 @@
   function toSafetyCsv(rows, meta) {
     const now = meta.now || new Date();
     const lines = [
-      csvLine(["路段危險度報表", meta.region, meta.town || "全部", meta.period, meta.time, "危險度＝事故件數40%＋嚴重程度40%＋近一年趨勢20%", `產生時間 ${stamp(now)}`]),
+      csvLine(["路段危險度報表", meta.region, meta.town || "全部", meta.period, meta.time, "危險度＝事故件數40%＋嚴重程度（死亡×30）50%＋近一年趨勢10%", `產生時間 ${stamp(now)}`]),
       csvLine(SAFETY_HEADER),
     ];
     rows.forEach((r, i) => {
