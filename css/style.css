@@ -976,3 +976,12 @@ html[data-mode="simple"] #timeGroup { flex: 0 1 auto; }
 .settings__first { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--text); font-size: 0.9rem; line-height: 1.6; }
 .spot-pin--top span { border-color: var(--gold); background: #fff7d1; box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.5), 0 2px 6px rgba(0, 0, 0, 0.5); }
 .top__tools .top__auth { display: contents; }
+/* 使用說明放大：長輩也看得清楚 */
+.tour-dialog { width: min(640px, calc(100vw - 32px)); }
+.tour { padding: 28px 32px; }
+.tour .login__title { font-size: 1.6rem; margin: 6px 0 10px; }
+.tour__step { font-size: 0.95rem; }
+.tour__list { font-size: 1.2rem; line-height: 1.8; gap: 12px; }
+.tour__hide { font-size: 1rem; }
+.tour .login__btns .auth__btn { font-size: 1.05rem; padding: 8px 20px; min-height: 44px; }
+@media (max-width: 600px) { .tour { padding: 20px; } .tour .login__title { font-size: 1.3rem; } .tour__list { font-size: 1.05rem; } }
