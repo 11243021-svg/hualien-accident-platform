@@ -1042,3 +1042,7 @@ html[data-cvd="on"] .dot--injury { background: #5aa9ff !important; }
 }
 @media (max-width: 860px) { .fb-btn { right: auto; left: 12px; } } /* 手機：移到左下，不擋地圖右下角的圖例按鈕 */
 .fgroup--fold.is-closed { justify-content: center; }
+
+.search-sum__tip { display: block; margin-top: 4px; font-size: 0.88rem; color: var(--text-mut); }
+/* 新偵測事件小條：放左下角（右下角是圖例） */
+.wcard.is-mini { left: 12px; right: auto; bottom: 12px; }

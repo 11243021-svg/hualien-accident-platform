@@ -54,7 +54,7 @@
           if (road && (persona === "mayor" || persona === "citizen")) {
             box.append(UI.el("div", "legend__sub", "選到的路段"));
             box.append(row(dot(UI.TIER_COLOR.high), "路段圓圈：圓圈越大＝出事越多"));
-            box.append(row(UI.el("span", "legend__num legend__num--spot", "熱點"), "這條路最常出事的路口／門牌"));
+            box.append(row(UI.el("span", "legend__num legend__num--spot", "熱點"), "熱點 1～3＝這條路最常出事的前 3 個地方"));
           }
           if (persona === "mayor") {
             const [high, mid, low] = R.TIERS[metric];

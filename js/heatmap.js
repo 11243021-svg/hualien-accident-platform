@@ -146,13 +146,14 @@
 
   // ===== 由 app 狀態推導出畫面要用的資料 =====
   // anyTown：鄉鎮比較圖要算全部鄉鎮，不套用鄉鎮篩選
+  // anyTown：鄉鎮比較用——不套鄉鎮、也不套路名搜尋（比的是整個鄉鎮，只剩一條路就沒得比）
   function matchAccident(ev, anyTown) {
     return app.severities.has(ev.severity) &&
       (anyTown || !app.town || ev.town === app.town) &&
       (!app.weathers.size || app.weathers.has(ev.weatherG)) &&
       (!app.types.size || app.types.has(ev.typeG)) &&
-      (!app.query || R.matchRoad(ev, app.query)) &&
-      (!app.roadPick || ev.roadKey === app.roadPick);
+      (anyTown || !app.query || R.matchRoad(ev, app.query)) &&
+      (anyTown || !app.roadPick || ev.roadKey === app.roadPick);
   }
 
   // 來源（真實／模擬）三種身分都能選；種類、補填狀態只在員警的篩選列出現，所以只有員警套用
@@ -648,7 +649,7 @@
   }
 
   const legendState = () => ({
-    persona: app.persona, metric: app.metric, region: app.region, accView: app.accView, road: !!app.selectedRoadKey,
+    persona: app.persona, metric: app.metric, region: app.region, accView: app.accView, road: !!app.selectedRoadKey || !!app.query,
     weather: $("weatherToggle").checked && app.region === "hualien",
   });
 
@@ -755,7 +756,7 @@
     UI.topSpotsByTown(view.acc).forEach((sp, i) => {
       const icon = L.divIcon({ className: "spot-pin" + (i === 0 ? " spot-pin--top" : ""), html: el("span", null, `熱點${i + 1}`), iconSize: [46, 20] });
       const mk = L.marker([sp.lat, sp.lon], { icon, pane: "rankPane", keyboard: false, zIndexOffset: 2000 - i })
-        .bindTooltip(() => el("span", null, `${i === 0 ? "最常出事：" : ""}${sp.label}（${sp.count} 件）`), Object.assign({}, TIP_OPTS, { permanent: i === 0, direction: "top", offset: [0, -12] }))
+        .bindTooltip(() => el("span", null, `熱點${i + 1}＝這條路第 ${i + 1} 常出事的地方：${sp.label}（${sp.count} 件）`), Object.assign({}, TIP_OPTS, { permanent: i === 0, direction: "top", offset: [0, -12] }))
         .addTo(roadLayer);
       if (i === 0) mk.openTooltip();
     });
@@ -1035,11 +1036,15 @@
     }
     if (tab === "town") {
       const rows = AN.townCounts(view.townBase);
+      // 選了某條路（「花蓮市 中山路」）但沒選鄉鎮：標出那條路所在的鄉鎮
+      const selTown = app.town || (app.roadPick ? app.roadPick.split(" ")[0] : "");
+      const sel = { town: selTown };
+      const lead = AN.townText(rows, selTown) + (app.query ? "（比的是整個鄉鎮的全部道路，不只搜尋的路）" : "");
       return {
-        lead: AN.townText(rows, app.town),
-        note: `固定比較全部鄉鎮；${(document.documentElement.dataset.theme === "light" ? "深色" : "白色")}＝前 3 名` + (app.town ? `；天藍色＝目前選的「${app.town}」` : "；上方選了鄉鎮，那一條會變天藍色"),
+        lead,
+        note: `固定比較全部鄉鎮；${(document.documentElement.dataset.theme === "light" ? "深色" : "白色")}＝前 3 名` + (selTown ? `；天藍色＝目前選的「${selTown}」` : "；上方選了鄉鎮，那一條會變天藍色"),
         tall: true,
-        config: barChart(rows.map((r) => r.town), rows.map((r) => r.count), rows.map((r, i) => (r.town === app.town ? ANA_SEL : i < 3 ? ANA_TOP : ANA_TEAL)), true),
+        config: barChart(rows.map((r) => r.town), rows.map((r) => r.count), rows.map((r, i) => (r.town === sel.town ? ANA_SEL : i < 3 ? ANA_TOP : ANA_TEAL)), true),
       };
     }
     if (tab === "cause") {
@@ -1597,6 +1602,7 @@
       if (app.roadPick) box.append(el("b", null, `「${app.roadPick}」`), `${label}${parts.join("、")}（跟路段排行同一個數字）。`);
       else if (groups.length > 1) box.append(el("b", null, `「${app.query}」`), `有 ${groups.length} 條同名或相近的路段，${label}合計 ${parts.join("、")}。下方「查詢結果」可以選一條看。`);
       else box.append(el("b", null, `「${app.query}」`), `${label}找到 ${parts.join("、")}，地圖已移到這條路。`);
+      if (view.acc.length) box.append(el("span", "search-sum__tip", "地圖上的「熱點 1、2、3」＝這條路最常出事的前 3 個地方（1 最多）。"));
       return;
     }
     box.className = "search-sum is-none";
