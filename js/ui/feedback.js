@@ -59,6 +59,7 @@
           msg.textContent = "送出中…";
           try {
             await root.HotData.feedback.submit({ message, page, device, contact: contact.value.trim() });
+            document.dispatchEvent(new CustomEvent("hotspot:feedback")); // 系統管理畫面開著的話馬上更新清單
             box.replaceChildren(UI.el("h2", "login__title", "謝謝你！"), UI.el("p", "settings__hint", "已經送給系統管理員，我們會盡快處理。"));
             const ok = UI.el("button", "auth__btn auth__btn--main", "關閉");
             ok.type = "button";

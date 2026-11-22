@@ -46,6 +46,7 @@
       const firstTime = !load();
       apply(s);
       const box = UI.el("div", "login settings");
+      let first = false;
       dialog.append(box);
       const set = (k, v) => {
         if (s[k] === v) return;
@@ -57,6 +58,7 @@
       };
       function render() {
         box.replaceChildren(UI.el("h2", "login__title", "顯示設定"));
+        if (first) box.append(UI.el("p", "settings__first", "第一次來，先選你看得最舒服的樣子。進入平台後，隨時可以按右上角「顯示設定」更改。"));
         Object.entries(OPTIONS).forEach(([k, o]) => {
           const g = UI.el("div", "settings__group");
           g.append(UI.el("h3", "settings__label", o.label));
@@ -79,28 +81,12 @@
         const btns = UI.el("div", "login__btns");
         const done = UI.el("button", "auth__btn auth__btn--main", "完成");
         done.type = "button";
-        done.addEventListener("click", () => dialog.close());
+        done.addEventListener("click", () => {
+          save(s); // 第一次沒改任何選項直接按完成，也記下來，下次就不會再問
+          dialog.close();
+        });
         btns.append(done);
         box.append(btns);
-      }
-      // 第一次來：先問想簡單看看還是完整功能（之後可以在「顯示設定」改）
-      function ask(onDone) {
-        box.replaceChildren(UI.el("h2", "login__title", "歡迎！你想怎麼使用？"), UI.el("p", "settings__hint", "之後隨時可以按畫面上方的「顯示設定」換。"));
-        const pick = (mode, title, sub) => {
-          const b = UI.el("button", "settings__big");
-          b.type = "button";
-          b.append(UI.el("b", null, title), UI.el("span", null, sub));
-          b.addEventListener("click", () => {
-            dialog.close();
-            if (mode === "simple" && s.font === "normal") set("font", "large"); // 簡單看看：預設大字
-            set("mode", mode);
-            save(s); // 選的剛好是預設值時 set 不會存，這裡補存，下次就不會再問
-            onDone(mode);
-          });
-          return b;
-        };
-        box.append(pick("simple", "簡單看看", "大按鈕、大字，直接查路況"), pick("full", "完整功能", "所有篩選、圖表、排行"));
-        if (!dialog.open) dialog.showModal();
       }
       dialog.addEventListener("click", (e) => e.target === dialog && dialog.close()); // 點視窗外面也能關
       openBtn.addEventListener("click", () => {
@@ -110,10 +96,13 @@
       return {
         get: () => s,
         set,
-        // 第一次來才問；回傳 true＝有問（呼叫的人等 onDone 再決定要不要開使用說明）
-        maybeAsk(onDone) {
-          if (!firstTime) return false;
-          ask(onDone);
+        // 第一次來：打開顯示設定讓使用者選（看完使用說明之後）
+        maybeFirst() {
+          if (!firstTime || load()) return false;
+          first = true;
+          render();
+          if (!dialog.open) dialog.showModal();
+          dialog.addEventListener("close", () => (first = false), { once: true });
           return true;
         },
       };

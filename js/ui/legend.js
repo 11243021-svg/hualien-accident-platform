@@ -91,12 +91,12 @@
           if (cams && region === "hualien") box.append(row(UI.el("i", "legend__camico"), cams === "live" ? "公路局監視器（點了看即時路況）" : "攝影機"));
           if (cams && region === "hualien") {
             box.append(row(UI.el("span", "legend__num", "N"), "藍色數字＝這台 AI 偵測到幾件"));
-            box.append(row(UI.el("i", "legend__dot legend__dot--viewed"), "天藍色外框＝剛剛點開看的那台"));
+            box.append(row(UI.el("i", "legend__dot legend__dot--viewed"), "整台天藍色＝剛剛點開看的那台"));
           }
           if (cams === "all" && region === "hualien") {
             const sw = UI.el("i", "legend__dot");
             sw.style.background = "#38bdf8";
-            box.append(row(sw, "整台天藍色＝AI 偵測選的那台"));
+            box.append(row(sw, "天藍色會發光＝AI 偵測選的那台"));
           }
           if (cams && region === "hualien") box.append(UI.el("div", "legend__note", "放大地圖會出現更多監視器"));
         },

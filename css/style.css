@@ -926,3 +926,53 @@ html[data-mode="simple"] #timeGroup { flex: 0 1 auto; }
 .rank__btn { grid-template-columns: 1fr auto; }
 .rank__sub, .rank__spots { grid-column: 1 / -1; }
 .leaflet-marker-icon.cam-icon { position: absolute; } /* 一定要絕對定位：之前寫成 relative，每多一支監視器圖示就往下偏一點（監視器位置會跑掉） */
+
+/* ===== 2026-11-22 第三批：使用者實際操作回饋 ===== */
+/* 標題列：固定兩排，切換身分時位置不跳 */
+.top { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); grid-template-areas: "title persona" "range tools"; align-items: center; gap: 8px 16px; }
+.top > h1 { grid-area: title; }
+.top > #personaField { grid-area: persona; justify-self: end; }
+.top > .top__range { grid-area: range; justify-self: start; margin: 0; justify-content: flex-start; }
+.top > .top__tools { grid-area: tools; justify-self: end; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: flex-end; }
+@media (max-width: 860px) {
+  .top { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "persona" "range" "tools"; }
+  .top > #personaField, .top > .top__tools { justify-self: start; }
+  .top > .top__tools { justify-content: flex-start; }
+}
+/* 版面不被撐破（瀏覽器縮放、視窗變窄時右邊不會被切掉） */
+.layout > *, .side > *, .map-col > * { min-width: 0; max-width: 100%; }
+.cards { min-width: 0; }
+/* 現在在哪裡：選到的排行、點的大按鈕、跳過去的區塊都加框 */
+.rank__item.is-on .rank__btn, .safety-item.is-on { border: 2px solid var(--accent) !important; background: var(--accent-soft); }
+.is-focus { outline: 3px solid var(--accent); outline-offset: 3px; box-shadow: 0 0 0 6px var(--accent-soft); transition: outline-color 0.2s; }
+.simple-bar button.is-on { border-color: var(--accent); background: var(--accent-soft); }
+/* 搜尋：查詢、清除跟輸入框同一排 */
+@media (min-width: 601px) {
+  .search { flex-wrap: nowrap; }
+  .search__input { flex: 1 1 120px; min-width: 0; }
+}
+/* 看過的監視器：整個換成天藍色 */
+.cam-icon.is-viewed { background-color: #38bdf8; border-color: #fff; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.45), 0 2px 8px rgba(0, 0, 0, 0.5); }
+.legend__dot--viewed { background: #38bdf8; box-shadow: none; }
+/* 好幾支監視器疊在一起：列出來選 */
+.cam-pick { display: grid; gap: 6px; }
+.cam-pick__btn { text-align: left; background: var(--panel); color: var(--text); border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 10px; font: inherit; cursor: pointer; }
+.cam-pick__btn:hover { border-color: var(--accent); }
+/* 確認 AI 判斷的三個按鈕：同一排、方一點，不擠成圓形 */
+.verify__btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.verify__btn { border-radius: 10px; min-height: 44px; padding: 6px 4px; font-size: 0.88rem; line-height: 1.3; }
+.pop__dismiss-note { margin: 4px 0 0; font-size: 0.78rem; color: var(--text-mut); line-height: 1.5; }
+/* 新偵測事件卡片：先縮成右下角小條，點了才展開 */
+.wcard.is-mini { left: auto; right: 12px; bottom: 64px; width: auto; max-width: calc(100% - 24px); padding: 0; animation: none; }
+.wcard__pill { display: flex; align-items: center; gap: 8px; background: transparent; color: var(--accent); border: 0; font: inherit; font-weight: 700; padding: 10px 14px; cursor: pointer; }
+.wcard__pill::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+/* 補填紀錄：改判標出來、可以用事件編號篩選 */
+.atable tr.is-change td { background: rgba(245, 197, 24, 0.08); }
+.atable tr.is-change td:last-child { color: var(--gold); font-weight: 700; }
+.log-filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; font-size: 0.9rem; }
+.log-filter input { width: 9em; }
+/* 使用說明：今天不再顯示 */
+.tour__hide { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 0.88rem; color: var(--text-mut); }
+.settings__first { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--text); font-size: 0.9rem; line-height: 1.6; }
+.spot-pin--top span { border-color: var(--gold); background: #fff7d1; box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.5), 0 2px 6px rgba(0, 0, 0, 0.5); }
+.top__tools .top__auth { display: contents; }

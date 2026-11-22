@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=b66d4657">
+  <link rel="stylesheet" href="css/style.css?v=9f38515c">
   <script>
     // 顯示設定（簡易／字大小／風格）在畫面出來前先套上，才不會先閃一下預設樣式
     try { var ds = JSON.parse(localStorage.getItem("hotspot.display") || "null"); if (ds) ["mode", "font", "theme"].forEach(function (k) { if (typeof ds[k] === "string") document.documentElement.dataset[k] = ds[k]; }); } catch (e) {}
@@ -31,9 +31,11 @@
       <span id="rangeAcc">車禍：--</span>
       <span id="rangeDet"></span>
     </div>
-    <button type="button" class="auth__btn top__help" id="settingsBtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>顯示設定</button>
-    <button type="button" class="auth__btn top__help" id="helpBtn">使用說明</button>
-    <div class="top__auth" id="authBox"></div>
+    <div class="top__tools">
+      <button type="button" class="auth__btn top__help" id="settingsBtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>顯示設定</button>
+      <button type="button" class="auth__btn top__help" id="helpBtn">使用說明</button>
+      <div class="top__auth" id="authBox"></div>
+    </div>
   </header>
 
   <section class="controls">
@@ -287,25 +289,25 @@
   <script src="js/datasource.js?v=1c671fe8"></script>
   <script src="js/ui/dom.js?v=be103c41"></script>
   <script src="js/ui/image-viewer.js?v=6a8a30bc"></script>
-  <script src="js/ui/legend.js?v=ded0fb12"></script>
+  <script src="js/ui/legend.js?v=60902cb6"></script>
   <script src="js/ui/spot-layer.js?v=b2d0bb5a"></script>
   <script src="js/ui/map-sheet.js?v=0224d1ad"></script>
   <script src="js/ui/weather-layer.js?v=7f4001f8"></script>
   <script src="js/ui/rankings.js?v=a7a8d6e5"></script>
   <script src="js/ui/detections-list.js?v=5b567c41"></script>
   <script src="js/ui/search-panel.js?v=101b9c8c"></script>
-  <script src="js/ui/cameras-layer.js?v=1d9e5711"></script>
+  <script src="js/ui/cameras-layer.js?v=9279e906"></script>
   <script src="js/ui/fill-form.js?v=89452058"></script>
   <script src="js/ui/login.js?v=34089b34"></script>
-  <script src="js/ui/write-card.js?v=04d70dea"></script>
+  <script src="js/ui/write-card.js?v=9a17d65e"></script>
   <script src="js/ui/route-panel.js?v=705439a0"></script>
   <script src="js/ui/ai-dialog.js?v=b52b4075"></script>
-  <script src="js/ui/tour.js?v=b0cbc3f8"></script>
-  <script src="js/ui/settings.js?v=f880824e"></script>
-  <script src="js/ui/feedback.js?v=347769f5"></script>
-  <script src="js/ui/admin-view.js?v=250359ae"></script>
+  <script src="js/ui/tour.js?v=f0e09822"></script>
+  <script src="js/ui/settings.js?v=9686a9da"></script>
+  <script src="js/ui/feedback.js?v=ffc8bfd3"></script>
+  <script src="js/ui/admin-view.js?v=9eed7384"></script>
   <script src="js/detect-client.js?v=40c825a4"></script>
   <script src="js/ui/detect-console.js?v=d842bdb7"></script>
-  <script src="js/heatmap.js?v=75331869"></script>
+  <script src="js/heatmap.js?v=da95bcec"></script>
 </body>
 </html>

@@ -146,6 +146,22 @@
         liveImg = img;
         img.src = stream;
       }
+      // 點到的位置附近（畫面上 28px 內）還有別支監視器：先列出來讓人選，不然疊在下面的那支點不到
+      function pickNear(cam, cams) {
+        const p0 = map.latLngToContainerPoint([cam.lat, cam.lon]);
+        const near = cams.filter((c) => map.latLngToContainerPoint([c.lat, c.lon]).distanceTo(p0) < 28);
+        if (near.length < 2) return openCam(cam);
+        const box = UI.el("div", "pop cam-pick");
+        box.append(UI.el("div", "pop__head", `這裡有 ${near.length} 支監視器，要看哪一支？`));
+        near.forEach((c) => {
+          const b = UI.el("button", "cam-pick__btn", root.HotCameras.splitName(c.name).main);
+          b.type = "button";
+          b.addEventListener("click", () => openCam(c));
+          box.append(b);
+        });
+        box.append(UI.el("p", "pop__note", "也可以把地圖放大，疊在一起的監視器就會分開。"));
+        openPopup(cam.lat, cam.lon, box);
+      }
       const api = {
         open: openCam,
         // detectingId：偵測主機正在偵測的監視器 id；pickedId：AI 偵測畫面選的監視器 id（沒有就是空字串）
@@ -167,7 +183,7 @@
             const viewed = cam.id === viewedId;
             L.marker([cam.lat, cam.lon], { icon: camIcon(cam.real, on, picked, viewed), zIndexOffset: on || picked || viewed ? 1100 : 1000 })
               .bindTooltip(() => UI.el("span", null, `${on ? "AI 偵測中｜" : picked ? "AI 偵測已選｜" : viewed ? "剛剛看的｜" : ""}${root.HotCameras.splitName(cam.name).main}（AI 偵測到 ${cam.real || 0} 件）`), { direction: "top", offset: [0, -14], className: "hot-tip" })
-              .on("click", () => openCam(cam))
+              .on("click", () => pickNear(cam, cams))
               .addTo(layer);
           });
           layer.addTo(map);

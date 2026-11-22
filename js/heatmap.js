@@ -49,6 +49,7 @@
     query: "",
     selectedRoadKey: null,
     filtersOpen: false, // 「看哪種」預設收起
+    safetyPick: "", // 危險度排行目前點的那一條（加框）
     roadPick: "", // 查詢結果裡選的那一條路段（roadKey）；空＝看全部同名路段
     accView: "spot", // 車禍呈現方式：spot＝斑點圖（每件事故一個點，預設）、heat＝熱度圖
     anaTab: "hour", // 事故分析目前看哪一張：hour／week／year／town／cause／type
@@ -125,6 +126,7 @@
     // 小卡片寬度不能超過「地圖寬 − 左右留白 − 小卡片內距」
     const room = w - 70 - 40;
     o.maxWidth = Math.min(o.maxWidth || 300, room);
+    o.maxHeight = Math.max(220, map.getSize().y - 90);
     if (o.minWidth) o.minWidth = Math.min(o.minWidth, room);
     return L.popup(o).setLatLng([lat, lon]).setContent(content).openOn(map);
   }
@@ -465,8 +467,9 @@
       else if (!session) box.append(el("p", "pop__note", "交通警察隊登入後可以在這裡補填傷亡與肇因"));
     }
     if (Roles.canDismiss(myRole())) {
-      const btn = el("button", "pop__danger", "標為誤報（從地圖上隱藏）");
+      const btn = el("button", "pop__danger", "從地圖上隱藏（誤報）");
       btn.type = "button";
+      btn.title = "不是真的事件（例如測試、拍到別的東西）才按";
       btn.addEventListener("click", () => {
         btn.disabled = true;
         window.HotData.auth.dismiss(ev.id, true)
@@ -480,7 +483,7 @@
             btn.textContent = "失敗：" + err.message;
           });
       });
-      box.append(btn);
+      box.append(btn, el("p", "pop__dismiss-note", "跟上面的「誤判」不同：誤判只是記下 AI 判斷錯了，點還留在地圖上、算進正確率；隱藏是整筆不給一般人看。隱藏後系統管理員可在「誤報清單」復原，每次操作都記在「補填紀錄」。"));
     }
     return box;
   }
@@ -716,7 +719,7 @@
     }
     const ol = el("ol", "safety-list");
     rows.forEach((r, i) => {
-      const b = el("button", "safety-item" + UI.medalClass(i + 1));
+      const b = el("button", "safety-item" + UI.medalClass(i + 1) + (r.key === app.safetyPick ? " is-on" : ""));
       b.type = "button";
       const arrow = r.trend.recent > r.trend.prev ? "↑" : r.trend.recent < r.trend.prev ? "↓" : "→";
       b.append(
@@ -726,6 +729,9 @@
         el("span", "safety-item__sub", `${r.count.toLocaleString()} 件・死亡 ${r.deaths}・受傷 ${r.injuries.toLocaleString()}・趨勢 ${arrow}`),
       );
       b.addEventListener("click", () => {
+        app.safetyPick = r.key;
+        box.querySelectorAll(".safety-item.is-on").forEach((x) => x.classList.remove("is-on"));
+        b.classList.add("is-on");
         map.setView([r.lat, r.lon], Math.max(map.getZoom(), 15));
         openPopup(r.lat, r.lon, safetyPopup(r));
         UI.showMap($("map"));
@@ -737,9 +743,24 @@
     box.append(ol, el("p", "safety-panel__note safety-panel__how", SAFETY_TEXT));
   }
 
+  // 查路名時：查到的車禍裡最常出事的 3 個路口／門牌，地圖上標「熱點」，第 1 名直接寫出來
+  function drawSearchSpots() {
+    if (!app.query || app.selectedRoadKey || !view.acc.length) return;
+    const g = R.aggregateRoads(view.acc.map((e) => Object.assign({}, e, { roadKey: "q" })), "count")[0];
+    if (!g || !g.topSpots.length) return;
+    g.topSpots.forEach((sp, i) => {
+      const icon = L.divIcon({ className: "spot-pin" + (i === 0 ? " spot-pin--top" : ""), html: el("span", null, `熱點${i + 1}`), iconSize: [46, 20] });
+      const mk = L.marker([sp.lat, sp.lon], { icon, pane: "rankPane", keyboard: false, zIndexOffset: 2000 - i })
+        .bindTooltip(() => el("span", null, `${i === 0 ? "最常出事：" : ""}${sp.spot}（${sp.count} 件）`), Object.assign({}, TIP_OPTS, { permanent: i === 0, direction: "top", offset: [0, -12] }))
+        .addTo(roadLayer);
+      if (i === 0) mk.openTooltip();
+    });
+  }
+
   function drawRoads() {
     roadLayer.clearLayers();
     if (app.accView === "safety") return drawSafety(); // 安全指數畫面：每種身分都看路段安全等級
+    drawSearchSpots();
     if (!persona().layers.roads || !app.selectedRoadKey) return;
     const max = view.roads.reduce((m, r) => Math.max(m, r.value), 0);
     const zoom = map.getZoom();
@@ -803,7 +824,7 @@
       const style = Object.assign({ radius: 8, fillColor: color }, look, PANES.det);
       const m = L.circleMarker([ev.lat, ev.lon], style);
       m.bindTooltip(() => el("span", null, `${sim ? "［模擬］" : testing ? "［測試］" : ""}${shortTime(ev.ts)}　${F.KIND_LABEL[ev.kind]}`), TIP_OPTS);
-      m.on("click", () => openPopup(ev.lat, ev.lon, detPopup(ev)));
+      m.on("click", () => focusDetection(ev)); // 先放大到街道，交通警察隊才看得清楚、好判斷
       m.on("mouseover", () => m.setStyle({ radius: 12 }));
       m.on("mouseout", () => m.setStyle(style));
       m.addTo(detLayer);
@@ -1205,6 +1226,7 @@
       list.append(btn);
     });
     $("resetBtn").disabled = !conds.length;
+    $("resetBtn").title = conds.length ? "把上面所有篩選條件（路名、鄉鎮、期間、時段…）一次清掉，回到一開始的樣子" : "目前沒有篩選條件，不用重設";
     if (!view) return;
     const parts = [`共 ${view.acc.length.toLocaleString()} 件車禍`];
     if (app.region === "hualien" && persona().layers.detections) parts.push(`${view.det.length.toLocaleString()} 筆偵測`);
@@ -1385,19 +1407,30 @@
     render();
     setTimeout(() => map.invalidateSize(), 50); // 字變大、版面變了，地圖重新量大小
   }
+  // 跳到某個區塊時加框（同時只框一個），使用者才知道「現在在哪裡、在做什麼」
+  function focusBox(node) {
+    document.querySelectorAll(".is-focus").forEach((x) => x !== node && x.classList.remove("is-focus"));
+    if (node) node.classList.add("is-focus");
+  }
   function bindSimpleBar() {
     const go = {
       search: () => {
+        focusBox(document.querySelector(".fgroup"));
         $("searchInput").scrollIntoView({ behavior: "smooth", block: "center" });
         $("searchInput").focus({ preventScroll: true });
       },
       route: () => {
+        focusBox($("routePanel"));
         $("routePanel").scrollIntoView({ behavior: "smooth", block: "start" });
         const input = $("routeBody").querySelector("input");
         if (input) input.focus({ preventScroll: true });
       },
-      danger: () => $("rankPanel").scrollIntoView({ behavior: "smooth", block: "start" }),
+      danger: () => {
+        focusBox($("rankPanel"));
+        $("rankPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      },
       cams: () => {
+        focusBox(document.querySelector(".map-wrap"));
         UI.showMap($("map"));
         closePopup();
         // 帶到離目前地圖中心最近、有即時畫面的監視器（選了鄉鎮時畫面裡可能一支都沒有）
@@ -1412,6 +1445,7 @@
     document.querySelectorAll("#simpleBar button").forEach((b) => b.addEventListener("click", () => {
       if (Date.now() - lastGo < 900) return;
       lastGo = Date.now();
+      document.querySelectorAll("#simpleBar button").forEach((x) => setPressed(x, x === b));
       go[b.dataset.go]();
     }));
   }
@@ -1561,6 +1595,8 @@
     render();
     saveHash(true);
     if (!view) return; // 地區資料還在載入或載入失敗
+    focusBox($("searchPanel").hidden ? null : $("searchPanel"));
+    document.querySelectorAll("#simpleBar button").forEach((x) => setPressed(x, x.dataset.go === "search"));
     fitSearch(view.acc.concat(view.det));
     // 手機：地圖在搜尋框下面，捲到地圖讓人看到結果
     if (window.innerWidth <= 860 && (view.acc.length || view.det.length)) UI.showMap($("map"));
@@ -1681,8 +1717,8 @@
   }
 
   function focusDetection(ev) {
-    UI.showMap($("map")); // 清單在地圖下方：捲回地圖，小卡片才看得到、可以直接判斷
-    map.setView([ev.lat, ev.lon], 16);
+    UI.showMap($("map")); // 地圖不在畫面上才捲過去
+    map.setView([ev.lat, ev.lon], Math.max(map.getZoom(), 17), { animate: false });
     openPopup(ev.lat, ev.lon, detPopup(ev));
   }
 
@@ -2095,6 +2131,7 @@
     if (isSimple()) enterSimple();
     bindSimpleBar();
     UI.feedback.create($("feedbackDialog"), $("feedbackBtn"), pageText);
+    document.addEventListener("hotspot:feedback", () => adminView && adminView.refresh());
     routePanel = UI.routePanel.create($("routeBody"), {
       map,
       layer: routeLayer,
@@ -2156,8 +2193,8 @@
     }
     window.addEventListener("popstate", () => applyHash());
     refreshAccuracy();
-    // 第一次來：先問「簡單看看／完整功能」，選完整功能再跳使用說明；簡易模式畫面本身就很直覺，不跳
-    if (!settings.maybeAsk((mode) => mode === "full" && tour.maybeOpen()) && !isSimple()) tour.maybeOpen();
+    // 打開網站：先跳使用說明（勾「今天不再顯示」就今天不跳）；第一次來，看完說明再選顯示設定
+    if (!tour.maybeOpen(() => settings.maybeFirst())) settings.maybeFirst();
     const saved = await sessionPromise; // 上次登入還沒登出：直接進該身分的畫面
     if (saved) await setSession(saved);
     window.HotData.subscribeEvents(onNewDetection, applyUpdate);

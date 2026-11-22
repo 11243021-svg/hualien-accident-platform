@@ -57,7 +57,7 @@
       const users = block("帳號管理", "設定每個帳號的身分、名字、管理的鄉鎮（公路局才要選）。用 Google 登入的人會自動出現在這裡；要開「帳號密碼」帳號請到 Supabase 後台 → Authentication → Add user。刪除帳號要按兩次確認，刪掉後對方可以再用 Google 登入，會變回一般民眾。自己的帳號不能在這裡改或刪。");
       const requests = block("身分申請", "Google 登入者可申請公路局或交通警察隊身分；核可後才會取得對應功能。系統管理員身分必須由現任管理員直接設定。");
       const dism = block("誤報清單", "標為誤報的偵測事件，所有人的地圖上都看不到；按「復原」就會回到地圖上。");
-      const log = block("補填紀錄", "最新 100 筆：誰、什麼時候、做了什麼。");
+      const log = block("補填紀錄", "最新 100 筆：誰、什麼時候、做了什麼。主管可以在這裡檢查每一筆資料是誰判斷、誰補填的；黃色＝改過判斷（改判），可以看看是不是有人判錯。輸入偵測事件編號可以只看那一筆的來龍去脈。");
       const fb = block("使用者回饋", "網站右下角「回報問題」送來的意見（不用登入就能送）。處理完按「標為已處理」；還沒處理的排在最上面。");
       rootEl.replaceChildren(users.box, requests.box, fb.box, dism.box, log.box);
 
@@ -306,14 +306,33 @@
           return log.say("載入失敗：" + err.message, true);
         }
         const { t, tbody } = table(["時間", "誰", "動作", "偵測事件編號", "內容"]);
-        if (!list.length) emptyRow(tbody, 5, "還沒有紀錄");
-        list.forEach((r) => {
-          const tr = UI.el("tr");
-          tr.append(td(time(r.at)), td(r.name), td(ACTION_LABEL[r.action] || r.action), td(`#${r.eventId}`), td(Roles.describeChange(r.before, r.after)));
-          tbody.append(tr);
-        });
-        log.body.replaceChildren(t);
-        log.say("");
+        const filter = UI.el("label", "log-filter", "只看事件編號 #");
+        const idIn = UI.el("input", "fill__input");
+        idIn.type = "number";
+        idIn.min = "1";
+        idIn.placeholder = "例如 312";
+        const onlyChange = UI.el("label", "chk");
+        const chk = UI.el("input");
+        chk.type = "checkbox";
+        onlyChange.append(chk, " 只看改判");
+        filter.append(idIn, onlyChange);
+        const draw = () => {
+          tbody.replaceChildren();
+          const id = Number(idIn.value) || 0;
+          const rows = list.filter((r) => (!id || r.eventId === id) && (!chk.checked || /改判/.test(Roles.describeChange(r.before, r.after))));
+          if (!rows.length) emptyRow(tbody, 5, list.length ? "沒有符合的紀錄" : "還沒有紀錄");
+          rows.forEach((r) => {
+            const text = Roles.describeChange(r.before, r.after);
+            const tr = UI.el("tr", /改判/.test(text) ? "is-change" : "");
+            tr.append(td(time(r.at)), td(r.name), td(ACTION_LABEL[r.action] || r.action), td(`#${r.eventId}`), td(text));
+            tbody.append(tr);
+          });
+          log.say(id || chk.checked ? `符合 ${rows.length} 筆` : "");
+        };
+        idIn.addEventListener("input", draw);
+        chk.addEventListener("change", draw);
+        draw();
+        log.body.replaceChildren(filter, t);
       }
 
       return {

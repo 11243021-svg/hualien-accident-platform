@@ -1,7 +1,8 @@
 // 第一次打開的小導覽：4 步說明這個網站能做什麼。看過就記在瀏覽器，右上角「使用說明」可以再叫出來。
 (function (root) {
   const UI = root.HotUI;
-  const KEY = "hotspot.tourSeen";
+  const KEY = "hotspot.tourHideDay"; // 勾「今天不再顯示」的日期
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 
   const STEPS = [
     {
@@ -62,14 +63,14 @@
 
   const seen = () => {
     try {
-      return window.localStorage.getItem(KEY) === "1";
+      return window.localStorage.getItem(KEY) === today();
     } catch (e) {
       return false;
     }
   };
   const markSeen = () => {
     try {
-      window.localStorage.setItem(KEY, "1");
+      window.localStorage.setItem(KEY, today());
     } catch (e) {
       /* 記不住就算了，下次再顯示一次 */
     }
@@ -79,12 +80,20 @@
     // dialog：<dialog> 元素；openBtn：右上角「使用說明」按鈕
     create(dialog, openBtn) {
       let i = 0;
+      let onFinish = null; // 關掉說明後要做的事（第一次來：接著選顯示設定）
       const box = UI.el("div", "login tour");
+      const hide = UI.el("input");
+      hide.type = "checkbox";
+      const hideLabel = UI.el("label", "tour__hide");
+      hideLabel.append(hide, "今天不再顯示");
       dialog.append(box);
-      const close = () => {
-        markSeen();
-        dialog.close();
-      };
+      const close = () => dialog.close();
+      dialog.addEventListener("close", () => {
+        if (hide.checked) markSeen();
+        const f = onFinish;
+        onFinish = null;
+        if (f) f();
+      });
       function btn(text, cls, onClick) {
         const b = UI.el("button", cls, text);
         b.type = "button";
@@ -98,7 +107,7 @@
         box.append(UI.el("p", "tour__step", `使用說明 ${i + 1} / ${list.length}`), UI.el("h2", "login__title", s.title));
         const ul = UI.el("ul", "tour__list");
         s.lines.forEach((t) => ul.append(UI.el("li", null, t)));
-        box.append(ul);
+        box.append(ul, hideLabel);
         const btns = UI.el("div", "login__btns");
         btns.append(btn("略過", "auth__btn tour__skip", close));
         if (i > 0) btns.append(btn("上一步", "auth__btn", () => { i--; render(); }));
@@ -109,15 +118,18 @@
       }
       const open = () => {
         i = 0;
+        hide.checked = seen();
         render();
         if (!dialog.open) dialog.showModal();
       };
-      dialog.addEventListener("cancel", markSeen); // 按 Esc 關掉也算看過
       openBtn.addEventListener("click", open);
       return {
-        // 第一次來才自動打開
-        maybeOpen() {
-          if (!seen()) open();
+        // 打開網站時自動跳出（今天勾過「不再顯示」就不跳）；回傳 true＝有跳，關掉後會呼叫 done
+        maybeOpen(done) {
+          if (seen()) return false;
+          onFinish = done || null;
+          open();
+          return true;
         },
       };
     },

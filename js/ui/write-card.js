@@ -43,6 +43,16 @@
           go.type = "button";
           go.addEventListener("click", () => onLocate(ev));
           box.append(go);
+          // 先縮成右下角一條，點了才展開（不要一進來就蓋住地圖）
+          const full = [...box.childNodes];
+          const pill = UI.el("button", "wcard__pill", extra ? `AI 偵測到 ${extra + 1} 筆新事件，已寫進資料庫（點我看）` : "AI 偵測到新事件，已寫進資料庫（點我看）");
+          pill.type = "button";
+          pill.addEventListener("click", () => {
+            box.classList.remove("is-mini");
+            box.replaceChildren(...full);
+          });
+          box.classList.add("is-mini");
+          box.replaceChildren(pill);
           box.hidden = false;
         },
         close,
