@@ -114,6 +114,78 @@
     };
   }
 
+  // OSRM 帶 alternatives=true 的回應 → 候選路線陣列（第一條＝OSRM 預設／最快路線），最多 max 條；沒有路線回 []
+  function parseOsrmRoutes(data, max = 3) {
+    if (!data || data.code !== "Ok" || !Array.isArray(data.routes)) return [];
+    return data.routes
+      .filter((r) => r && r.geometry && Array.isArray(r.geometry.coordinates))
+      .slice(0, max)
+      .map((r) => ({
+        line: r.geometry.coordinates.map(([lon, lat]) => [lat, lon]),
+        km: Math.round(r.distance / 100) / 10,
+        minutes: Math.max(1, Math.round(r.duration / 60)),
+        distance: r.distance,
+        duration: r.duration,
+      }));
+  }
+
+  // 展示模式（demo）：比賽現場用模擬／測試事件示範「自動避開」；正式只看真實偵測
+  const DEMO_SOURCES = ["real", "sim", "test"];
+  const REAL_SOURCES = ["real"];
+  const TW_OFFSET_MS = 8 * 3600 * 1000;
+
+  // 「未結案」的 AI 偵測異常事件：沒標誤報、created_at（沒有就退回 ts）在最近 windowMs 內、依展示模式決定來源
+  function activeIncidents(events, { demo = false, now = Date.now(), windowMs = 2 * 60 * 60 * 1000 } = {}) {
+    const sources = demo ? DEMO_SOURCES : REAL_SOURCES;
+    // events 的時間欄位是「台灣時間但沒標時區」的字串（toTaiwanTs），加 Z 當成那個時刻本身來比較，兩邊才一致
+    const cutoff = now + TW_OFFSET_MS - windowMs;
+    return (events || []).filter((ev) => {
+      if (!ev || ev.dismissed) return false;
+      if (!sources.includes(ev.source)) return false;
+      const key = ev.createdAt || ev.ts;
+      if (!key) return false;
+      const t = Date.parse(key + "Z");
+      return Number.isFinite(t) && t >= cutoff;
+    });
+  }
+
+  // 候選路線裡，這條路線 30~50 公尺內經過幾個事件點
+  function hitsOf(line, incidents, radius) {
+    return (incidents || []).filter((p) => distToRoute([p.lat, p.lon], line) <= radius).length;
+  }
+
+  const ROUTE_AVOID_RADIUS = 40; // 30~50 公尺之間，取中間值
+
+  // 自動避開：candidates[0]＝OSRM 預設（最快）路線。沒經過事件就照原路線；
+  // 有候選完全不經過就改選其中最快的；全部都經過就選經過事件數最少的那條（並提示使用者）
+  function pickSafeRoute(candidates, incidents, radius = ROUTE_AVOID_RADIUS) {
+    if (!candidates || !candidates.length) return null;
+    const withHits = candidates.map((r) => Object.assign({}, r, { hits: hitsOf(r.line, incidents, radius) }));
+    const def = withHits[0];
+    if (!def.hits) return { route: def, chosen: def, avoided: false, avoidedCount: 0, remainingCount: 0, detourMinutes: 0, allBlocked: false };
+    const clear = withHits.filter((r) => r.hits === 0);
+    const pool = clear.length ? clear : withHits;
+    const chosen = pool.reduce((a, b) => (b.hits < a.hits || (b.hits === a.hits && b.duration < a.duration) ? b : a));
+    const avoided = chosen !== def;
+    return {
+      route: def,
+      chosen,
+      avoided,
+      avoidedCount: def.hits,
+      remainingCount: chosen.hits,
+      detourMinutes: avoided ? Math.max(0, Math.round((chosen.duration - def.duration) / 60)) : 0,
+      allBlocked: clear.length === 0,
+    };
+  }
+
+  // 「已自動避開 2 處路段異常事件，預估多花 3 分鐘。」這類提示；沒有避開就回空字串
+  function routeAvoidMessage(pick) {
+    if (!pick || !pick.avoided) return "";
+    const detour = pick.detourMinutes ? `，預估多花 ${pick.detourMinutes} 分鐘` : "";
+    if (pick.allBlocked) return `附近候選路線都有異常事件通報（已改選經過事件最少的路線，還有 ${pick.remainingCount} 處）${detour}。`;
+    return `已自動避開 ${pick.avoidedCount} 處路段異常事件${detour}。`;
+  }
+
   // Nominatim 查地名回應 → { lat, lon, name }；找不到回 null
   function parseNominatim(data) {
     const r = Array.isArray(data) && data[0];
@@ -228,7 +300,10 @@
     return { lat: median(cands.map((c) => c.ev.lat)), lon: median(cands.map((c) => c.ev.lon)), label };
   }
 
-  const api = { normPlace, LANDMARKS, QUICK_PLACES, findLandmark, meansHere, placeVariants, localAddress, distToRoute, routeHazards, dangerSegments, camerasNear, summaryText, parseOsrm, parseNominatim };
+  const api = {
+    normPlace, LANDMARKS, QUICK_PLACES, findLandmark, meansHere, placeVariants, localAddress, distToRoute, routeHazards, dangerSegments, camerasNear, summaryText, parseOsrm, parseNominatim,
+    parseOsrmRoutes, activeIncidents, pickSafeRoute, routeAvoidMessage, ROUTE_AVOID_RADIUS,
+  };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.HotRoute = api;
 })(this);

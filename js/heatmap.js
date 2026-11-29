@@ -56,9 +56,11 @@
     anaTab: "hour", // 事故分析目前看哪一張：hour／week／year／town／cause／type
     verifyOnly: false, // 偵測事件清單只看還沒確認 AI 判斷的
     detShown: D.LIST_STEP, // 偵測事件清單顯示幾筆（按「顯示更多」每次加 20）
+    // 展示模式（比賽現場用）：網址帶 ?demo=1，或按地圖上「展示模式」開關；開了之後「未結案事件」比對範圍含 sim／test
+    demo: new URLSearchParams(location.search).get("demo") === "1",
   };
   const data = { accidents: { hualien: null, tainan: null }, detections: [], detError: null };
-  let map, heatLayer, accLayer, roadLayer, detLayer, cameraLayer, weatherLayer, legend, sheet, anaChart;
+  let map, heatLayer, accLayer, roadLayer, detLayer, incidentLayer, cameraLayer, weatherLayer, legend, sheet, anaChart;
   let view = null;
   const PANES = {};
   let playTimer = null;
@@ -233,6 +235,24 @@
       return b;
     };
     home.addTo(map);
+    // 展示模式開關：比賽現場示範「自動避開」要含模擬／測試事件；正式模式只看真實偵測
+    const demoToggle = L.control({ position: "topleft" });
+    demoToggle.onAdd = () => {
+      const b = el("button", "map-home map-demo" + (app.demo ? " is-on" : ""), app.demo ? "展示模式：開" : "展示模式：關");
+      b.type = "button";
+      b.title = "展示模式：即時路況圖層與路線自動避開會多看模擬／測試事件（比賽展示用），正式只看真實偵測";
+      L.DomEvent.disableClickPropagation(b);
+      b.addEventListener("click", () => {
+        app.demo = !app.demo;
+        b.textContent = app.demo ? "展示模式：開" : "展示模式：關";
+        b.classList.toggle("is-on", app.demo);
+        setDemoParam(app.demo);
+        drawIncidents();
+        if (routePanel) routePanel.refresh();
+      });
+      return b;
+    };
+    demoToggle.addTo(map);
     if (HOVER) {
       map.on("click focus", () => map.scrollWheelZoom.enable());
       map.getContainer().addEventListener("mouseleave", () => map.scrollWheelZoom.disable());
@@ -265,7 +285,7 @@
     heatLayer = L.heatLayer([], { radius: HEAT.radius, blur: HEAT.blur, maxZoom: POINTS_ZOOM }).addTo(map);
     // 路段圓圈、車禍點、AI 偵測點畫在同一張 canvas：分好幾張的話，最上面那張會把滑鼠點擊全部吃掉，下面的點就點不到。
     // 疊放順序（下→上）由 restack() 控制：路段圓圈 → 車禍點 → AI 偵測點；名次標籤是另一層，在最上面
-    [["spotPane", 405], ["vecPane", 410], ["routePane", 415], ["rankPane", 425]].forEach(([name, z]) => (map.createPane(name).style.zIndex = z));
+    [["spotPane", 405], ["vecPane", 410], ["routePane", 415], ["incidentPane", 420], ["rankPane", 425]].forEach(([name, z]) => (map.createPane(name).style.zIndex = z));
     // 斑點圖畫布不接收點擊（點擊由地圖找最近的點），才不會擋住上面的路段圓圈與偵測點
     map.getPane("spotPane").style.pointerEvents = "none";
     // 路線只是畫給人看，不接收點擊，才不會擋住下面的車禍點
@@ -279,6 +299,7 @@
     accLayer = new UI.SpotLayer();
     roadLayer = L.layerGroup().addTo(map);
     detLayer = L.layerGroup().addTo(map);
+    incidentLayer = L.layerGroup().addTo(map); // 即時路況圖層：不受查詢／篩選影響，只看「未結案」異常事件
     cameraLayer = UI.cameras.create(map, openPopup, {
       canDetect: () => app.persona === "police" && Roles.viewsFor(myRole()).includes("detect"),
       onDetect: (cam) => openDetect(cam),
@@ -852,6 +873,35 @@
     restack();
   }
 
+  // 展示模式開關狀態存進網址（?demo=1），分享網址或重新整理都會記得
+  function setDemoParam(on) {
+    const url = new URL(location.href);
+    if (on) url.searchParams.set("demo", "1");
+    else url.searchParams.delete("demo");
+    history.replaceState(null, "", url);
+  }
+
+  // 即時路況圖層：地圖上直接看到目前「未結案」的異常事件，不用查路線；展示模式會多看模擬／測試事件
+  function drawIncidents() {
+    incidentLayer.clearLayers();
+    if (app.region !== "hualien") return;
+    R.activeIncidents(data.detections, { demo: app.demo }).forEach((ev) => {
+      const m = L.circleMarker([ev.lat, ev.lon], {
+        pane: "incidentPane",
+        renderer: L.svg({ pane: "incidentPane" }),
+        radius: 11,
+        color: "#ffffff",
+        weight: 2,
+        fillColor: "#ff4fd8",
+        fillOpacity: 0.55,
+        dashArray: ev.source === "real" ? null : "4 3", // 模擬／測試事件虛線框，跟真實事件分開
+      });
+      m.bindTooltip(() => el("span", null, `即時路況：${agoText(ev.ts)}　${F.KIND_LABEL[ev.kind]}${ev.source !== "real" ? `［${SOURCE_LABEL[ev.source]}］` : ""}`), TIP_OPTS);
+      m.on("click", () => openPopup(ev.lat, ev.lon, detPopup(ev)));
+      m.addTo(incidentLayer);
+    });
+  }
+
   function drawCameras() {
     const mode = persona().layers.cameras;
     // 「顯示攝影機」開關只在交通警察隊的篩選列；其他畫面一律顯示公路局監視器
@@ -1390,6 +1440,7 @@
     drawAccidents();
     drawRoads();
     drawDetections();
+    drawIncidents();
     drawCameras();
     renderSafetyPanel();
     legend.update(legendState());
@@ -2231,6 +2282,7 @@
       cameras: () => CAM.withStats(CAM.ALL, data.detections).filter((c) => c.liveUrl),
       periodLabel: () => (hasYears() ? periodText() : ""),
       openCam: (c) => cameraLayer.open(c),
+      incidents: () => R.activeIncidents(data.detections, { demo: app.demo }),
     });
     loginDialog = UI.login.bindDialog(
       $("loginDialog"),

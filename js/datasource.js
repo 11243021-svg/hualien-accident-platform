@@ -373,6 +373,11 @@
       const url = `https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`;
       return root.HotRoute.parseOsrm(await getJson(url, "路線規劃服務"));
     },
+    // 最多 max 條候選路線（第一條＝OSRM 預設／最快路線），給「自動避開異常事件」比對用
+    async driveAlternatives(a, b, max = 3) {
+      const url = `https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson&alternatives=true`;
+      return root.HotRoute.parseOsrmRoutes(await getJson(url, "路線規劃服務"), max);
+    },
   };
 
   // AI 轄區分析：交給 Supabase Edge Function ai-analysis 轉問 Gemini（金鑰在後台，網頁看不到）

@@ -1,7 +1,7 @@
 // AI 偵測事件：Supabase detection_events 的列轉成地圖用的格式（純函式，瀏覽器與 Node 測試共用）。
 (function (root) {
   const COLUMNS = [
-    "id", "ts", "kind", "lat", "lon", "place", "road", "village", "town", "county", "address",
+    "id", "ts", "created_at", "kind", "lat", "lon", "place", "road", "village", "town", "county", "address",
     "source", "snapshot_path", "confidence", "camera", "deaths", "injuries", "cause",
     "accident_type", "filled_by_name", "filled_at", "dismissed",
     "weather", "temperature", "precipitation", "weather_station", "weather_obs_time",
@@ -42,6 +42,7 @@
     return {
       id: r.id,
       ts,
+      createdAt: r.created_at ? toTaiwanTs(r.created_at) : null,
       kind: r.kind,
       lat: Number(r.lat),
       lon: Number(r.lon),

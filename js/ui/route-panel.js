@@ -19,7 +19,7 @@
     return b;
   }
 
-  // ctx：{ map, layer, lineOpts（路線畫在哪一層）, accidents()（沿線統計用）, allAccidents()（找門牌用）, cameras(), periodLabel(), openCam(cam) }
+  // ctx：{ map, layer, lineOpts（路線畫在哪一層）, accidents()（沿線統計用）, allAccidents()（找門牌用）, cameras(), periodLabel(), openCam(cam), incidents()（未結案 AI 偵測事件，自動避開用） }
   UI.routePanel = {
     create(body, ctx) {
       const R = root.HotRoute;
@@ -136,6 +136,8 @@
         pin(r.b, "終");
         result.replaceChildren();
         result.append(UI.el("p", "route__meta", `起點：${r.a.label || "起點"}　→　終點：${r.b.label || "終點"}`));
+        const avoidMsg = r.avoid && R.routeAvoidMessage(r.avoid);
+        if (avoidMsg) result.append(UI.el("p", "route__avoid" + (r.avoid.allBlocked ? " is-warn" : ""), avoidMsg));
         result.append(UI.el("p", "route__sum", R.summaryText(h, ctx.periodLabel())));
         result.append(UI.el("p", "route__meta", `開車約 ${r.km} 公里、${r.minutes} 分鐘；粉紫色虛線＝這條路上車禍特別密集的路段`));
         if (ctx.safety) UI.safetyLines(result, h.points, ctx.safety());
@@ -177,9 +179,12 @@
         say("查詢路線中…");
         go.disabled = true;
         try {
-          const r = await root.HotData.route.drive(a, b);
-          if (!r) return say("這兩個地點之間找不到開車路線，請換個地點試試", true);
-          last = Object.assign({ a, b }, r);
+          const candidates = await root.HotData.route.driveAlternatives(a, b);
+          if (!candidates.length) return say("這兩個地點之間找不到開車路線，請換個地點試試", true);
+          // 自動避開：候選路線裡挑一條盡量不經過「未結案」異常事件的（詳見 R.pickSafeRoute）
+          const pick = R.pickSafeRoute(candidates, ctx.incidents ? ctx.incidents() : []);
+          const r = pick.chosen;
+          last = Object.assign({ a, b, avoid: pick }, r);
           draw(last);
           ctx.map.fitBounds(L.latLngBounds(r.line), { padding: [30, 30] });
           say("");

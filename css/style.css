@@ -432,6 +432,8 @@ select:disabled { opacity: 0.5; cursor: not-allowed; }
 .route__msg.is-error { color: var(--c-alert); }
 .route__sum { margin: 6px 0 2px; font-weight: 700; line-height: 1.5; }
 .route__meta, .route__note { margin: 0 0 6px; font-size: 0.78rem; color: var(--text-dim); line-height: 1.5; }
+.route__avoid { margin: 0 0 6px; padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; background: rgba(255, 79, 216, 0.15); color: #ff4fd8; }
+.route__avoid.is-warn { background: rgba(255, 196, 0, 0.18); color: #ffcc33; }
 .route__list { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 .route__item { background: none; border: none; padding: 2px 0; color: var(--text); text-align: left; font: inherit; font-size: 0.86rem; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; min-height: 28px; }
 .route__item:hover { color: var(--accent); }
@@ -719,6 +721,8 @@ select:disabled { opacity: 0.5; cursor: not-allowed; }
 /* 地圖左上「回到全景」 */
 .map-home { background: var(--panel); color: var(--text); border: 2px solid rgba(0, 0, 0, 0.3); border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4); }
 .map-home:hover { border-color: var(--accent); color: var(--accent); }
+.map-demo { margin-top: 6px; }
+.map-demo.is-on { border-color: #ff4fd8; color: #ff4fd8; }
 .leaflet-gesture-handling-touch-warning::after, .leaflet-gesture-handling-scroll-warning::after { font-family: "Noto Sans TC", sans-serif; font-size: 1.1rem; }
 
 /* 排行兩個頁籤 */
