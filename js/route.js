@@ -180,7 +180,7 @@
 
   // 「已自動避開 2 處路段異常事件，預估多花 3 分鐘。」這類提示；沒有避開就回空字串
   function routeAvoidMessage(pick) {
-    if (!pick || !pick.avoided) return "";
+    if (!pick || (!pick.avoided && !pick.allBlocked)) return "";
     const detour = pick.detourMinutes ? `，預估多花 ${pick.detourMinutes} 分鐘` : "";
     if (pick.allBlocked) return `附近候選路線都有異常事件通報（已改選經過事件最少的路線，還有 ${pick.remainingCount} 處）${detour}。`;
     return `已自動避開 ${pick.avoidedCount} 處路段異常事件${detour}。`;
