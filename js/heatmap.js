@@ -5,6 +5,7 @@
   const A = window.HotAccidents;
   const D = window.HotDetections;
   const R = window.HotRoads;
+  const Route = window.HotRoute;
   const P = window.HotPersonas;
   const C = window.HotCategories;
   const CAM = window.HotCameras;
@@ -885,7 +886,7 @@
   function drawIncidents() {
     incidentLayer.clearLayers();
     if (app.region !== "hualien") return;
-    R.activeIncidents(data.detections, { demo: app.demo }).forEach((ev) => {
+    Route.activeIncidents(data.detections, { demo: app.demo }).forEach((ev) => {
       const m = L.circleMarker([ev.lat, ev.lon], {
         pane: "incidentPane",
         renderer: L.svg({ pane: "incidentPane" }),
@@ -2282,7 +2283,7 @@
       cameras: () => CAM.withStats(CAM.ALL, data.detections).filter((c) => c.liveUrl),
       periodLabel: () => (hasYears() ? periodText() : ""),
       openCam: (c) => cameraLayer.open(c),
-      incidents: () => R.activeIncidents(data.detections, { demo: app.demo }),
+      incidents: () => Route.activeIncidents(data.detections, { demo: app.demo }),
     });
     loginDialog = UI.login.bindDialog(
       $("loginDialog"),
