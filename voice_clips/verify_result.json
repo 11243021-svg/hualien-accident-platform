@@ -1,0 +1,194 @@
+[
+ {
+  "file": "fixed_qianfang.wav",
+  "expect": "前方",
+  "heard": "前方",
+  "ok": true
+ },
+ {
+  "file": "fixed_lu_duan.wav",
+  "expect": "路段",
+  "heard": "5. 武斷",
+  "ok": false
+ },
+ {
+  "file": "fixed_fasheng_guo.wav",
+  "expect": "，近五年發生過",
+  "heard": "近五年發生過。",
+  "ok": true
+ },
+ {
+  "file": "fixed_jiao_tong_shigu_zaocheng.wav",
+  "expect": "起交通事故，造成",
+  "heard": "起交通事故早晨",
+  "ok": false
+ },
+ {
+  "file": "fixed_siwang_qing.wav",
+  "expect": "人死亡，請提高警覺、務必小心慢行。",
+  "heard": "人死亡,請提高警覺,務必小心慢行。",
+  "ok": false
+ },
+ {
+  "file": "fixed_shoushang_qing.wav",
+  "expect": "人受傷，請小心慢行。",
+  "heard": "人受傷請小心慢行。",
+  "ok": true
+ },
+ {
+  "file": "road_台9線.wav",
+  "expect": "台9線",
+  "heard": "台籍線",
+  "ok": false
+ },
+ {
+  "file": "road_中山路.wav",
+  "expect": "中山路",
+  "heard": "中商路",
+  "ok": false
+ },
+ {
+  "file": "road_中正路.wav",
+  "expect": "中正路",
+  "heard": "中正路",
+  "ok": true
+ },
+ {
+  "file": "road_中華路.wav",
+  "expect": "中華路",
+  "heard": "中華路",
+  "ok": true
+ },
+ {
+  "file": "road_林森路.wav",
+  "expect": "林森路",
+  "heard": "寧聲錄",
+  "ok": false
+ },
+ {
+  "file": "num_0.wav",
+  "expect": "零",
+  "heard": "0",
+  "ok": false
+ },
+ {
+  "file": "num_1.wav",
+  "expect": "一",
+  "heard": "一",
+  "ok": true
+ },
+ {
+  "file": "num_2.wav",
+  "expect": "二",
+  "heard": "啊!",
+  "ok": false
+ },
+ {
+  "file": "num_3.wav",
+  "expect": "三",
+  "heard": "3",
+  "ok": false
+ },
+ {
+  "file": "num_4.wav",
+  "expect": "四",
+  "heard": "4.",
+  "ok": false
+ },
+ {
+  "file": "num_5.wav",
+  "expect": "五",
+  "heard": "5.",
+  "ok": false
+ },
+ {
+  "file": "num_6.wav",
+  "expect": "六",
+  "heard": "6.",
+  "ok": false
+ },
+ {
+  "file": "num_7.wav",
+  "expect": "七",
+  "heard": "七",
+  "ok": true
+ },
+ {
+  "file": "num_8.wav",
+  "expect": "八",
+  "heard": "吧!",
+  "ok": false
+ },
+ {
+  "file": "num_9.wav",
+  "expect": "九",
+  "heard": "中文字幕志愿者 李宗盛",
+  "ok": false
+ },
+ {
+  "file": "num_10.wav",
+  "expect": "十",
+  "heard": "10.",
+  "ok": false
+ },
+ {
+  "file": "num_11.wav",
+  "expect": "十一",
+  "heard": "11.",
+  "ok": false
+ },
+ {
+  "file": "num_12.wav",
+  "expect": "十二",
+  "heard": "十二",
+  "ok": true
+ },
+ {
+  "file": "num_13.wav",
+  "expect": "十三",
+  "heard": "十三",
+  "ok": true
+ },
+ {
+  "file": "num_14.wav",
+  "expect": "十四",
+  "heard": "十四",
+  "ok": true
+ },
+ {
+  "file": "num_15.wav",
+  "expect": "十五",
+  "heard": "十五",
+  "ok": true
+ },
+ {
+  "file": "num_16.wav",
+  "expect": "十六",
+  "heard": "十六",
+  "ok": true
+ },
+ {
+  "file": "num_17.wav",
+  "expect": "十七",
+  "heard": "17.",
+  "ok": false
+ },
+ {
+  "file": "num_18.wav",
+  "expect": "十八",
+  "heard": "是吧?",
+  "ok": false
+ },
+ {
+  "file": "num_19.wav",
+  "expect": "十九",
+  "heard": "19. 胡",
+  "ok": false
+ },
+ {
+  "file": "num_20.wav",
+  "expect": "二十",
+  "heard": "20.",
+  "ok": false
+ }
+]
