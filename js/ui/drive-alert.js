@@ -43,7 +43,7 @@
         ctx.onStatus("這個瀏覽器不支援持續定位，無法開啟行車提醒", true);
         return null;
       }
-      const warned = new Set();
+      const warned = new Map(); // 小段編號 → 警示當下的時間；R.nextDangerAhead 會依距離或冷卻時間自動解除
       let stopped = false;
       function clearUp() {
         if (stopped) return;
@@ -62,7 +62,7 @@
           const p = [pos.coords.latitude, pos.coords.longitude];
           const hit = R.nextDangerAhead(p, ctx.line, ctx.segs, warned, { lookaheadM: 400, offRouteRadius: 60 });
           if (!hit) return;
-          hit.indices.forEach((i) => warned.add(i)); // 整個危險區間都標記，同一段路不會連環跳好幾次
+          hit.indices.forEach((i) => warned.set(i, Date.now())); // 整個危險區間都標記，同一段路不會連環跳好幾次
           const detail = R.segmentDetail(hit.segment, ctx.accidents(), 30);
           const text = R.dangerAlertText(detail, ctx.periodLabel ? ctx.periodLabel() : "");
           ctx.onAlert(text, hit);

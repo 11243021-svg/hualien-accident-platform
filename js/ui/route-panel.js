@@ -169,8 +169,12 @@
       function draw(r, notifyStop) {
         if (Math.abs(r.a.lat - r.b.lat) < 0.0003 && Math.abs(r.a.lon - r.b.lon) < 0.0003) {
           ctx.layer.clearLayers();
+          // 兩個點還是要畫出來：不然使用者會看到欄位裡有座標、地圖上卻什麼都沒有，以為是當掉了
+          pin(r.a, "起");
+          pin(r.b, "終");
           result.replaceChildren();
-          return say("起點和終點是同一個地方，請換一個終點", true);
+          say("起點和終點太近了（距離小於約 30 公尺），請換一個離遠一點的終點", true);
+          return false; // 讓 run() 知道沒畫成功，不要把這個錯誤訊息蓋掉
         }
         // 篩選條件（期間、時段）改了會自動重畫：這種情況不能悄悄關掉行車提醒，要明確告知，
         // 不然使用者還以為系統繼續在背後追蹤，其實已經停了
@@ -232,6 +236,7 @@
           });
           result.append(ul);
         }
+        return true;
       }
 
       async function run(a, b) {
@@ -244,7 +249,7 @@
           const pick = R.pickSafeRoute(candidates, ctx.incidents ? ctx.incidents() : []);
           const r = pick.chosen;
           last = Object.assign({ a, b, avoid: pick }, r);
-          draw(last);
+          if (!draw(last)) return; // 畫不成功（例如起訖點太近）：draw() 已經顯示過原因，不要把訊息蓋掉
           ctx.map.fitBounds(L.latLngBounds(r.line), { padding: [30, 30] });
           say("");
         } catch (err) {
@@ -281,12 +286,14 @@
           go.disabled = false;
         }
       });
-      // 在地圖上依序點兩個點
+      // 在地圖上點選：如果已經用「用我現在的位置當起點」設好起點，這裡就只要再點一個終點，不用重點兩次
       pick.addEventListener("click", () => {
         if (pickHandler) return stopPick();
-        picked = [];
+        const startFromMyPos = !!myPos;
+        picked = startFromMyPos ? [Object.assign({ label: "你現在的位置" }, myPos)] : [];
         ctx.layer.clearLayers();
-        say("請在地圖上點起點");
+        if (startFromMyPos) pin(picked[0], "起");
+        say(startFromMyPos ? "起點已經是你現在的位置，請在地圖上點終點" : "請在地圖上點起點");
         pick.textContent = "取消點選";
         ctx.map.getContainer().classList.add("is-picking");
         UI.showMap(ctx.map.getContainer()); // 路線面板在地圖右邊或下面，捲過去才點得到
@@ -297,9 +304,9 @@
           pin(p, picked.length === 1 ? "起" : "終");
           if (picked.length === 1) return say("請在地圖上點終點");
           stopPick();
-          from.value = `${picked[0].lat.toFixed(5)}, ${picked[0].lon.toFixed(5)}`;
-          to.value = `${picked[1].lat.toFixed(5)}, ${picked[1].lon.toFixed(5)}`;
-          run(picked[0], picked[1]);
+          if (!startFromMyPos) from.value = `${picked[0].lat.toFixed(5)}, ${picked[0].lon.toFixed(5)}`;
+          to.value = `${picked[picked.length - 1].lat.toFixed(5)}, ${picked[picked.length - 1].lon.toFixed(5)}`;
+          run(picked[0], picked[picked.length - 1]);
         };
         ctx.map.on("click", pickHandler);
       });
