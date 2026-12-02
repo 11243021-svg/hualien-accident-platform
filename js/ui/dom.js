@@ -39,4 +39,35 @@
   HotUI.TEXT_MUT = "#a2b0c0"; // 圖例「真實／模擬」示意用的中性色
   // 排行前三名：金、銀、銅（老師 11/9：前三名上色）；不用紅黃，避免跟死亡／受傷搞混
   HotUI.medalClass = (rank) => ["", " is-gold", " is-silver", " is-bronze"][rank] || "";
+
+  // 用到定位（GPS）前先問一次：瀏覽器的系統授權視窗只有第一次會跳，之後同一個網站不會再問，
+  // 但定位是敏感資訊，每次要用都讓使用者自己確認一次，不要悄悄用掉。回傳 Promise<boolean>。
+  HotUI.confirmLocation = function confirmLocation(message) {
+    return new Promise((resolve) => {
+      const dialog = document.createElement("dialog");
+      dialog.className = "login-dialog";
+      const box = HotUI.el("div", "login");
+      box.append(HotUI.el("h2", "login__title", "需要用到你的位置"));
+      box.append(HotUI.el("p", null, message));
+      const btns = HotUI.el("div", "login__btns");
+      const cancel = HotUI.el("button", "auth__btn", "取消");
+      cancel.type = "button";
+      const ok = HotUI.el("button", "auth__btn auth__btn--main", "確定");
+      ok.type = "button";
+      btns.append(cancel, ok);
+      box.append(btns);
+      dialog.append(box);
+      document.body.append(dialog);
+      const done = (result) => {
+        dialog.close();
+        dialog.remove();
+        resolve(result);
+      };
+      cancel.addEventListener("click", () => done(false));
+      ok.addEventListener("click", () => done(true));
+      dialog.addEventListener("cancel", () => done(false)); // 按 Esc 也算取消
+      dialog.addEventListener("click", (e) => e.target === dialog && done(false)); // 點背景（視窗外）也算取消
+      dialog.showModal();
+    });
+  };
 })(this);

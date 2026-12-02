@@ -363,11 +363,18 @@
   }
 
   // 前方 lookaheadM 公尺內、還沒警示過的危險區間（取最近一個）；離開路線太遠（可能定位飄移、或已經不在這條路線上）就不判斷。
-  // 回傳的 indices 是整個區間涵蓋的所有小段編號，呼叫端要把全部標記成「已警示」，同一段路才不會再跳第二次。
-  function nextDangerAhead(pos, line, segs, warnedIdx, { lookaheadM = 400, offRouteRadius = 60 } = {}) {
+  // 回傳的 indices 是整個區間涵蓋的所有小段編號，呼叫端要把全部標記成「已警示」，同一段路才不會連環跳第二次。
+  // 「已警示」不是整趟行程永久記住：真的已經開過這段路、往前拉開 clearAheadM 公尺之後，會自動忘記這段，
+  // 之後如果又繞回來經過同一段（例如找車位迴轉），會再提醒一次——不然使用者第一次沒聽到就沒有第二次機會。
+  function nextDangerAhead(pos, line, segs, warnedIdx, { lookaheadM = 400, offRouteRadius = 60, clearAheadM = 80 } = {}) {
     const prog = progressAt(pos, line, offRouteRadius);
     if (prog === null) return null;
     const zones = mergeDangerZones(withProgress(segs));
+    if (warnedIdx) {
+      zones.forEach((z) => {
+        if (prog - z.endM > clearAheadM) z.indices.forEach((i) => warnedIdx.delete(i)); // 已經真的開過去一段距離了，忘記這段，下次再回來還能提醒
+      });
+    }
     for (const z of zones) {
       if (warnedIdx && z.indices.some((i) => warnedIdx.has(i))) continue;
       const ahead = z.startM - prog;

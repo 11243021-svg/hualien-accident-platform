@@ -85,9 +85,14 @@
         driveMsg.textContent = "";
         driveMsg.classList.remove("is-error"); // 上次可能是因為定位失敗才關掉，殘留的紅字樣式不該留到下一次的一般提示
       }
-      drive.addEventListener("click", () => {
+      let drivePending = false; // 確認視窗開著時，擋掉重複點擊
+      drive.addEventListener("click", async () => {
         if (driveSession) return stopDrive();
-        if (!last) return;
+        if (!last || drivePending) return;
+        drivePending = true;
+        const ok = await UI.confirmLocation("開始行車提醒後，會持續取得你的位置，用來判斷快不快到前面統計的危險路段。");
+        drivePending = false;
+        if (!ok || driveSession) return; // 使用者取消，或等確認視窗開著的時候已經用別的方式啟動了
         driveSession = UI.driveAlert.start({
           line: last.line,
           segs: last.segs,
@@ -143,8 +148,10 @@
       const notFound = (text) =>
         `找不到「${text.trim()}」。可以改按「用我現在的位置當起點」、「在地圖上點選」，或點上面的常用地點。`;
 
-      me.addEventListener("click", () => {
+      me.addEventListener("click", async () => {
         if (!navigator.geolocation) return say("這個瀏覽器不能取得位置，請改用「在地圖上點選」", true);
+        const ok = await UI.confirmLocation("要用你現在的位置當起點，查詢這附近的路線安全。");
+        if (!ok) return say("已取消，沒有取得你的位置。");
         say("正在取得你現在的位置…（瀏覽器問你要不要分享位置時，請按「允許」）");
         navigator.geolocation.getCurrentPosition(
           (pos) => {
