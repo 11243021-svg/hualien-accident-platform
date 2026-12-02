@@ -428,11 +428,14 @@ select:disabled { opacity: 0.5; cursor: not-allowed; }
 /* 路線安全面板 */
 .route__input { width: 100%; margin-bottom: 6px; box-sizing: border-box; }
 .route__btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
-/* 查路線／用我現在的位置／在地圖上點選／清除／開始行車提醒：原本太小容易按錯，大幅加大且加粗，看起來要明顯是個按鈕 */
-.route__btns .auth__btn, .route__btns .search__go, .route__btns .search__clear, .route__drive {
+/* 查路線／用我現在的位置／在地圖上點選／清除／開始行車提醒：原本太小容易按錯，大幅加大且加粗。
+   背景跟底色太接近會看起來很扁、不像按鈕，改用跟「常用地點」chip 一樣的淺色底＋清楚邊框色，才會跳出來 */
+.route__btns .auth__btn, .route__btns .search__clear, .route__drive {
   min-height: 56px; padding: 12px 22px; font-size: 1.1rem; font-weight: 700;
-  border-width: 2px; border-radius: 14px; flex: 1 1 auto; box-sizing: border-box;
+  border: 2px solid var(--accent); border-radius: 14px; flex: 1 1 auto; box-sizing: border-box;
+  background: var(--accent-soft); color: var(--accent);
 }
+.route__btns .search__go { min-height: 56px; padding: 12px 22px; font-size: 1.1rem; font-weight: 700; border-radius: 14px; flex: 1 1 auto; box-sizing: border-box; }
 .route__quick .chip, .route__suggest .chip { min-height: 44px; padding: 8px 16px 8px 18px; font-size: 1rem; font-weight: 600; border-width: 2px; }
 @media (max-width: 600px) {
   .route__btns { gap: 10px; }
