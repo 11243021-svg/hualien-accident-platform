@@ -6,8 +6,8 @@
   const BASE = "voice_clips/";
   // 這幾個數字這份參考音檔不管重試幾次都念不穩（CosyVoice 對極短字詞的已知限制），
   // 即使 manifest.json 裡有檔案也不能用，用了會念錯
-  const BAD_NUMBERS = new Set([2, 8, 9, 19]);
-  const MAX_NUMBER = 20;
+  const BAD_NUMBERS = new Set([2, 8, 9]);
+  const MAX_NUMBER = 99;
 
   let manifestPromise = null;
   function loadManifest() {

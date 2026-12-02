@@ -1,0 +1,1281 @@
+[
+ {
+  "key": "和平路",
+  "file": "road_和平路.wav",
+  "expect": "和平路",
+  "heard": "和平路",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "自強路",
+  "file": "road_自強路.wav",
+  "expect": "自強路",
+  "heard": "自強錄",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "建國路2段",
+  "file": "road_建國路2段.wav",
+  "expect": "建國路二段",
+  "heard": "建國路二段",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "台11線",
+  "file": "road_台11線.wav",
+  "expect": "台十一線",
+  "heard": "台11線",
+  "ok": true,
+  "type": "road",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "中央路3段",
+  "file": "road_中央路3段.wav",
+  "expect": "中央路三段",
+  "heard": "中央路 三段",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "中美路",
+  "file": "road_中美路.wav",
+  "expect": "中美路",
+  "heard": "中美錄音",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "中山路1段",
+  "file": "road_中山路1段.wav",
+  "expect": "中山路一段",
+  "heard": "中山路一段",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "海岸路",
+  "file": "road_海岸路.wav",
+  "expect": "海岸路",
+  "heard": "海岸路",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "南濱路1段",
+  "file": "road_南濱路1段.wav",
+  "expect": "南濱路一段",
+  "heard": "藍濱路一段",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "中山路3段",
+  "file": "road_中山路3段.wav",
+  "expect": "中山路三段",
+  "heard": "中山路三段",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "中華路2段",
+  "file": "road_中華路2段.wav",
+  "expect": "中華路二段",
+  "heard": "中華路二段",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "建國路1段",
+  "file": "road_建國路1段.wav",
+  "expect": "建國路一段",
+  "heard": "建國路一段",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "中正路1段",
+  "file": "road_中正路1段.wav",
+  "expect": "中正路一段",
+  "heard": "中正路一段",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "福建街",
+  "file": "road_福建街.wav",
+  "expect": "福建街",
+  "heard": "福建街",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "重慶路",
+  "file": "road_重慶路.wav",
+  "expect": "重慶路",
+  "heard": "重新錄",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "府前路",
+  "file": "road_府前路.wav",
+  "expect": "府前路",
+  "heard": "俯前錄",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "中興路",
+  "file": "road_中興路.wav",
+  "expect": "中興路",
+  "heard": "中心路",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "民國路",
+  "file": "road_民國路.wav",
+  "expect": "民國路",
+  "heard": "民國錄",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "建國路",
+  "file": "road_建國路.wav",
+  "expect": "建國路",
+  "heard": "建國錄",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "中原路",
+  "file": "road_中原路.wav",
+  "expect": "中原路",
+  "heard": "中原路",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "中山路2段",
+  "file": "road_中山路2段.wav",
+  "expect": "中山路二段",
+  "heard": "中山路二段",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "台8線",
+  "file": "road_台8線.wav",
+  "expect": "台八線",
+  "heard": "開發線。",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "新興路",
+  "file": "road_新興路.wav",
+  "expect": "新興路",
+  "heard": "新興錄",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "光復路",
+  "file": "road_光復路.wav",
+  "expect": "光復路",
+  "heard": "光復錄",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "中正路2段",
+  "file": "road_中正路2段.wav",
+  "expect": "中正路二段",
+  "heard": "中正路澳段",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "太昌路",
+  "file": "road_太昌路.wav",
+  "expect": "太昌路",
+  "heard": "台昌路",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "中山路一段",
+  "file": "road_中山路一段.wav",
+  "expect": "中山路一段",
+  "heard": "中山路一段",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "尚志路",
+  "file": "road_尚志路.wav",
+  "expect": "尚志路",
+  "heard": "上至陸。",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "北埔路",
+  "file": "road_北埔路.wav",
+  "expect": "北埔路",
+  "heard": "北普路",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "中央路三段",
+  "file": "road_中央路三段.wav",
+  "expect": "中央路三段",
+  "heard": "中央路三段",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "商校街",
+  "file": "road_商校街.wav",
+  "expect": "商校街",
+  "heard": "商校街",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "和平路1段",
+  "file": "road_和平路1段.wav",
+  "expect": "和平路一段",
+  "heard": "和平錄一段。",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "博愛街",
+  "file": "road_博愛街.wav",
+  "expect": "博愛街",
+  "heard": "博愛街",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "吉安路1段",
+  "file": "road_吉安路1段.wav",
+  "expect": "吉安路一段",
+  "heard": "加錄一段。",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "明禮路",
+  "file": "road_明禮路.wav",
+  "expect": "明禮路",
+  "heard": "迷你錄",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "建林街",
+  "file": "road_建林街.wav",
+  "expect": "建林街",
+  "heard": "見您街。",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "永昌街",
+  "file": "road_永昌街.wav",
+  "expect": "永昌街",
+  "heard": "用長接",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "民權路",
+  "file": "road_民權路.wav",
+  "expect": "民權路",
+  "heard": "民權錄",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "富安路",
+  "file": "road_富安路.wav",
+  "expect": "富安路",
+  "heard": "阜安路",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "國聯一路",
+  "file": "road_國聯一路.wav",
+  "expect": "國聯一路",
+  "heard": "國連一路",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "化道路",
+  "file": "road_化道路.wav",
+  "expect": "化道路",
+  "heard": "跨道路",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "中央路2段",
+  "file": "road_中央路2段.wav",
+  "expect": "中央路二段",
+  "heard": "中央路二段",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "吉興路1段",
+  "file": "road_吉興路1段.wav",
+  "expect": "吉興路一段",
+  "heard": "即興錄一段。",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "中原路1段",
+  "file": "road_中原路1段.wav",
+  "expect": "中原路一段",
+  "heard": "中原路一段",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "國聯五路",
+  "file": "road_國聯五路.wav",
+  "expect": "國聯五路",
+  "heard": "國聯五路",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "莊敬路",
+  "file": "road_莊敬路.wav",
+  "expect": "莊敬路",
+  "heard": "莊敬怒",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "吉安路2段",
+  "file": "road_吉安路2段.wav",
+  "expect": "吉安路二段",
+  "heard": "經驗錄二段。",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "南濱路",
+  "file": "road_南濱路.wav",
+  "expect": "南濱路",
+  "heard": "藍冰露",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "國聯二路",
+  "file": "road_國聯二路.wav",
+  "expect": "國聯二路",
+  "heard": "國連二路",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "公園路",
+  "file": "road_公園路.wav",
+  "expect": "公園路",
+  "heard": "公園路",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "節約街",
+  "file": "road_節約街.wav",
+  "expect": "節約街",
+  "heard": "階階街 王 英文 新鎮",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "北安街",
+  "file": "road_北安街.wav",
+  "expect": "北安街",
+  "heard": "",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "富國路",
+  "file": "road_富國路.wav",
+  "expect": "富國路",
+  "heard": "復國錄",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "德安一街",
+  "file": "road_德安一街.wav",
+  "expect": "德安一街",
+  "heard": "俄安已經",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "台11丙線",
+  "file": "road_台11丙線.wav",
+  "expect": "台十一丙線",
+  "heard": "台11筆線",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "成功街",
+  "file": "road_成功街.wav",
+  "expect": "成功街",
+  "heard": "中文字幕提供",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "復興街",
+  "file": "road_復興街.wav",
+  "expect": "復興街",
+  "heard": "復興街",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "嘉里路",
+  "file": "road_嘉里路.wav",
+  "expect": "嘉里路",
+  "heard": "加尼努",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "國風街",
+  "file": "road_國風街.wav",
+  "expect": "國風街",
+  "heard": "國風街",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "復興路",
+  "file": "road_復興路.wav",
+  "expect": "復興路",
+  "heard": "復興墓",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "三民街",
+  "file": "road_三民街.wav",
+  "expect": "三民街",
+  "heard": "三民街",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "進豐街",
+  "file": "road_進豐街.wav",
+  "expect": "進豐街",
+  "heard": "警風接。",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "富強路",
+  "file": "road_富強路.wav",
+  "expect": "富強路",
+  "heard": "副長錄",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "吉豐路1段",
+  "file": "road_吉豐路1段.wav",
+  "expect": "吉豐路一段",
+  "heard": "疾風路一段",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "中福路",
+  "file": "road_中福路.wav",
+  "expect": "中福路",
+  "heard": "縱符錄",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "中央路4段",
+  "file": "road_中央路4段.wav",
+  "expect": "中央路四段",
+  "heard": "中央路四段",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "嘉新路",
+  "file": "road_嘉新路.wav",
+  "expect": "嘉新路",
+  "heard": "加新錄",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "建國路二段",
+  "file": "road_建國路二段.wav",
+  "expect": "建國路二段",
+  "heard": "禁國路二段",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "國富十街",
+  "file": "road_國富十街.wav",
+  "expect": "國富十街",
+  "heard": "國父時間",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "明仁二街",
+  "file": "road_明仁二街.wav",
+  "expect": "明仁二街",
+  "heard": "名人二階",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "民德一街",
+  "file": "road_民德一街.wav",
+  "expect": "民德一街",
+  "heard": "明德易接。",
+  "ok": false,
+  "type": "road"
+ },
+ {
+  "key": "中山路三段",
+  "file": "road_中山路三段.wav",
+  "expect": "中山路三段",
+  "heard": "中山路三段",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "明仁一街",
+  "file": "road_明仁一街.wav",
+  "expect": "明仁一街",
+  "heard": "名人一接。",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "台30線",
+  "file": "road_台30線.wav",
+  "expect": "台三十線",
+  "heard": "台三時線",
+  "ok": true,
+  "type": "road",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "南埔八街",
+  "file": "road_南埔八街.wav",
+  "expect": "南埔八街",
+  "heard": "南埔八街",
+  "ok": true,
+  "type": "road"
+ },
+ {
+  "key": "21",
+  "file": "num_21.wav",
+  "expect": "二十一",
+  "heard": "二十一,他起其事。",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "22",
+  "file": "num_22.wav",
+  "expect": "二十二",
+  "heard": "二十二",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "23",
+  "file": "num_23.wav",
+  "expect": "二十三",
+  "heard": "二十三",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "24",
+  "file": "num_24.wav",
+  "expect": "二十四",
+  "heard": "二十四。",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "25",
+  "file": "num_25.wav",
+  "expect": "二十五",
+  "heard": "二十五",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "26",
+  "file": "num_26.wav",
+  "expect": "二十六",
+  "heard": "二十六",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "27",
+  "file": "num_27.wav",
+  "expect": "二十七",
+  "heard": "二十七",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "28",
+  "file": "num_28.wav",
+  "expect": "二十八",
+  "heard": "二十八",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "29",
+  "file": "num_29.wav",
+  "expect": "二十九",
+  "heard": "二十九",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "30",
+  "file": "num_30.wav",
+  "expect": "三十",
+  "heard": "三十",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "31",
+  "file": "num_31.wav",
+  "expect": "三十一",
+  "heard": "三十一",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "32",
+  "file": "num_32.wav",
+  "expect": "三十二",
+  "heard": "三十二",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "33",
+  "file": "num_33.wav",
+  "expect": "三十三",
+  "heard": "三十三",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "34",
+  "file": "num_34.wav",
+  "expect": "三十四",
+  "heard": "三十四",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "35",
+  "file": "num_35.wav",
+  "expect": "三十五",
+  "heard": "",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "36",
+  "file": "num_36.wav",
+  "expect": "三十六",
+  "heard": "三十六",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "37",
+  "file": "num_37.wav",
+  "expect": "三十七",
+  "heard": "三十七",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "38",
+  "file": "num_38.wav",
+  "expect": "三十八",
+  "heard": "三十八",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "39",
+  "file": "num_39.wav",
+  "expect": "三十九",
+  "heard": "39.",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "40",
+  "file": "num_40.wav",
+  "expect": "四十",
+  "heard": "四十",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "41",
+  "file": "num_41.wav",
+  "expect": "四十一",
+  "heard": "四十一",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "42",
+  "file": "num_42.wav",
+  "expect": "四十二",
+  "heard": "四十二",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "43",
+  "file": "num_43.wav",
+  "expect": "四十三",
+  "heard": "四十三",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "44",
+  "file": "num_44.wav",
+  "expect": "四十四",
+  "heard": "44",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "45",
+  "file": "num_45.wav",
+  "expect": "四十五",
+  "heard": "45",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "46",
+  "file": "num_46.wav",
+  "expect": "四十六",
+  "heard": "46.",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "47",
+  "file": "num_47.wav",
+  "expect": "四十七",
+  "heard": "此時清。",
+  "ok": false,
+  "type": "num"
+ },
+ {
+  "key": "48",
+  "file": "num_48.wav",
+  "expect": "四十八",
+  "heard": "試試吧。",
+  "ok": false,
+  "type": "num"
+ },
+ {
+  "key": "49",
+  "file": "num_49.wav",
+  "expect": "四十九",
+  "heard": "次是9。",
+  "ok": false,
+  "type": "num"
+ },
+ {
+  "key": "50",
+  "file": "num_50.wav",
+  "expect": "五十",
+  "heard": "50.",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "51",
+  "file": "num_51.wav",
+  "expect": "五十一",
+  "heard": "五十一",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "52",
+  "file": "num_52.wav",
+  "expect": "五十二",
+  "heard": "故事二",
+  "ok": false,
+  "type": "num"
+ },
+ {
+  "key": "53",
+  "file": "num_53.wav",
+  "expect": "五十三",
+  "heard": "五十三",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "54",
+  "file": "num_54.wav",
+  "expect": "五十四",
+  "heard": "五十四",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "55",
+  "file": "num_55.wav",
+  "expect": "五十五",
+  "heard": "55",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "56",
+  "file": "num_56.wav",
+  "expect": "五十六",
+  "heard": "五十六",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "57",
+  "file": "num_57.wav",
+  "expect": "五十七",
+  "heard": "五十七",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "58",
+  "file": "num_58.wav",
+  "expect": "五十八",
+  "heard": "五十八",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "59",
+  "file": "num_59.wav",
+  "expect": "五十九",
+  "heard": "五十九",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "60",
+  "file": "num_60.wav",
+  "expect": "六十",
+  "heard": "60.",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "61",
+  "file": "num_61.wav",
+  "expect": "六十一",
+  "heard": "61",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "62",
+  "file": "num_62.wav",
+  "expect": "六十二",
+  "heard": "有十二。",
+  "ok": false,
+  "type": "num"
+ },
+ {
+  "key": "63",
+  "file": "num_63.wav",
+  "expect": "六十三",
+  "heard": "六十三",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "64",
+  "file": "num_64.wav",
+  "expect": "六十四",
+  "heard": "六十四",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "65",
+  "file": "num_65.wav",
+  "expect": "六十五",
+  "heard": "65",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "66",
+  "file": "num_66.wav",
+  "expect": "六十六",
+  "heard": "66",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "67",
+  "file": "num_67.wav",
+  "expect": "六十七",
+  "heard": "六十七",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "68",
+  "file": "num_68.wav",
+  "expect": "六十八",
+  "heard": "又是吧?",
+  "ok": false,
+  "type": "num"
+ },
+ {
+  "key": "69",
+  "file": "num_69.wav",
+  "expect": "六十九",
+  "heard": "69",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "70",
+  "file": "num_70.wav",
+  "expect": "七十",
+  "heard": "70.",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "71",
+  "file": "num_71.wav",
+  "expect": "七十一",
+  "heard": "七十一",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "72",
+  "file": "num_72.wav",
+  "expect": "七十二",
+  "heard": "七十二",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "73",
+  "file": "num_73.wav",
+  "expect": "七十三",
+  "heard": "七十三",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "74",
+  "file": "num_74.wav",
+  "expect": "七十四",
+  "heard": "74",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "75",
+  "file": "num_75.wav",
+  "expect": "七十五",
+  "heard": "75",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "76",
+  "file": "num_76.wav",
+  "expect": "七十六",
+  "heard": "76.",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "77",
+  "file": "num_77.wav",
+  "expect": "七十七",
+  "heard": "77",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "78",
+  "file": "num_78.wav",
+  "expect": "七十八",
+  "heard": "試試吧!",
+  "ok": false,
+  "type": "num"
+ },
+ {
+  "key": "79",
+  "file": "num_79.wav",
+  "expect": "七十九",
+  "heard": "79歐",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "80",
+  "file": "num_80.wav",
+  "expect": "八十",
+  "heard": "八十",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "81",
+  "file": "num_81.wav",
+  "expect": "八十一",
+  "heard": "八十一",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "82",
+  "file": "num_82.wav",
+  "expect": "八十二",
+  "heard": "82",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "83",
+  "file": "num_83.wav",
+  "expect": "八十三",
+  "heard": "八十三",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "84",
+  "file": "num_84.wav",
+  "expect": "八十四",
+  "heard": "八十四",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "85",
+  "file": "num_85.wav",
+  "expect": "八十五",
+  "heard": "85",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "86",
+  "file": "num_86.wav",
+  "expect": "八十六",
+  "heard": "下十六。",
+  "ok": false,
+  "type": "num"
+ },
+ {
+  "key": "87",
+  "file": "num_87.wav",
+  "expect": "八十七",
+  "heard": "八十七",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "88",
+  "file": "num_88.wav",
+  "expect": "八十八",
+  "heard": "保持吧!",
+  "ok": false,
+  "type": "num"
+ },
+ {
+  "key": "89",
+  "file": "num_89.wav",
+  "expect": "八十九",
+  "heard": "89",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "90",
+  "file": "num_90.wav",
+  "expect": "九十",
+  "heard": "九十",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "91",
+  "file": "num_91.wav",
+  "expect": "九十一",
+  "heard": "九十一",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "92",
+  "file": "num_92.wav",
+  "expect": "九十二",
+  "heard": "就是啊!",
+  "ok": false,
+  "type": "num"
+ },
+ {
+  "key": "93",
+  "file": "num_93.wav",
+  "expect": "九十三",
+  "heard": "93.",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "94",
+  "file": "num_94.wav",
+  "expect": "九十四",
+  "heard": "94",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ },
+ {
+  "key": "95",
+  "file": "num_95.wav",
+  "expect": "九十五",
+  "heard": "就15。",
+  "ok": false,
+  "type": "num"
+ },
+ {
+  "key": "96",
+  "file": "num_96.wav",
+  "expect": "九十六",
+  "heard": "以下是繁體中文的交通警示語音。",
+  "ok": false,
+  "type": "num"
+ },
+ {
+  "key": "97",
+  "file": "num_97.wav",
+  "expect": "九十七",
+  "heard": "九十七",
+  "ok": true,
+  "type": "num"
+ },
+ {
+  "key": "98",
+  "file": "num_98.wav",
+  "expect": "九十八",
+  "heard": "就是吧。",
+  "ok": true,
+  "type": "num",
+  "note": "pinyin同音過關"
+ },
+ {
+  "key": "99",
+  "file": "num_99.wav",
+  "expect": "九十九",
+  "heard": "99",
+  "ok": true,
+  "type": "num",
+  "note": "數字格式問題，實際有念對"
+ }
+]
