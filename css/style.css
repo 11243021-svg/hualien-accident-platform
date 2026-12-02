@@ -433,7 +433,7 @@ select:disabled { opacity: 0.5; cursor: not-allowed; }
 .route__btns .auth__btn, .route__btns .search__clear, .route__drive {
   min-height: 56px; padding: 12px 22px; font-size: 1.1rem; font-weight: 700;
   border: 2px solid var(--accent); border-radius: 14px; flex: 1 1 auto; box-sizing: border-box;
-  background: var(--accent-soft); color: var(--accent);
+  background: var(--accent-soft); color: var(--text);
 }
 .route__btns .search__go { min-height: 56px; padding: 12px 22px; font-size: 1.1rem; font-weight: 700; border-radius: 14px; flex: 1 1 auto; box-sizing: border-box; }
 /* 「常用地點」「你是不是要找」這排是填字用的標籤，不是動作按鈕，故意做得比較輕、顏色中性，
