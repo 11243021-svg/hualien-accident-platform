@@ -35,7 +35,7 @@
       });
       // 不掛下拉選單：下面已經有「常用地點」按鈕；掛了的話框裡是座標時選單會變成一串座標，看不懂
       const go = button("查路線", "search__go");
-      const me = button("用我現在的位置當起點");
+      const me = button("用我現在的位置");
       const pick = button("在地圖上點選");
       const clear = button("清除");
       const drive = button("開始行車提醒", "auth__btn route__drive");
@@ -45,17 +45,22 @@
       const driveAlertCard = UI.el("div", "route__drive-alert");
       driveAlertCard.setAttribute("role", "alert"); // 比 status 更強勢，螢幕報讀使用者才不會錯過危險警示
       driveAlertCard.hidden = true;
-      // 常用地點：點一下就填進還空著的那一格
+      // 常用地點：點一下就填進還空著的那一格（兩格都有值就換使用者最後點進去的那一格）
       let lastField = null; // 使用者最後點進去的那一格；沒點過就換終點（手抖點錯終點才改得回來）
       [from, to].forEach((el) => el.addEventListener("focus", () => (lastField = el)));
+      // 「用我現在的位置」「在地圖上點選」也用同一個判斷順序：哪一格是空的就填哪一格，
+      // 起點終點都可以自由混搭打字／現在位置／地圖點選三種方式，不是起點只能用定位、終點只能用地圖點選
+      function targetField() {
+        return !from.value.trim() ? from : !to.value.trim() ? to : lastField || to;
+      }
       const quick = UI.el("div", "route__quick");
       quick.append(UI.el("span", "route__quick-label", "常用地點："));
       R.QUICK_PLACES.forEach((name) => {
         const b = button(name, "chip route__chip");
         b.addEventListener("click", () => {
-          const target = !from.value.trim() ? from : !to.value.trim() ? to : lastField || to;
+          const target = targetField();
           target.value = name;
-          if (target === from) myPos = null;
+          pinned[target === from ? "from" : "to"] = null;
           if (from.value.trim() && to.value.trim()) go.click();
         });
         quick.append(b);
@@ -66,13 +71,14 @@
       const row = UI.el("div", "route__btns");
       row.append(go, me, pick, clear);
       body.replaceChildren(
-        UI.el("p", "search__hint", "輸入起點和終點（地名、地址都可以），或在地圖上依序點兩個點，看看沿路過去哪裡最常出事。"),
+        UI.el("p", "search__hint", "輸入起點和終點（地名、地址都可以），或用「用我現在的位置」「在地圖上點選」——起點終點都能自由混搭這三種方式，看看沿路過去哪裡最常出事。"),
         list, from, to, quick, row, msg, result,
         UI.el("p", "route__note", "依過去車禍紀錄提醒，不是即時路況或導航；路線與地名查詢使用 OpenStreetMap／OSRM 公開服務，偶爾較慢。"),
       );
 
-      let picked = []; // 地圖上點的點
-      let myPos = null; // 「用我現在的位置」拿到的座標
+      // pinned.from / pinned.to：這一格是不是已經用「用我現在的位置」或「在地圖上點選」定好座標了（{lat,lon,label}）；
+      // 使用者自己打字就會清掉，查詢時優先用 pinned，沒有才去 locate() 打字的文字
+      const pinned = { from: null, to: null };
       let pickHandler = null;
       let last = null; // 上次查到的路線，篩選條件改變時重算
       let driveSession = null; // 目前開啟中的行車提醒（R.nextDangerAhead 的持續定位），stop() 關掉
@@ -146,25 +152,31 @@
         return null;
       }
       const notFound = (text) =>
-        `找不到「${text.trim()}」。可以改按「用我現在的位置當起點」、「在地圖上點選」，或點上面的常用地點。`;
+        `找不到「${text.trim()}」。可以改按「用我現在的位置」、「在地圖上點選」，或點上面的常用地點。`;
 
-      me.addEventListener("click", async () => {
+      // target：要填起點還是終點（from 或 to），由呼叫端決定——按鈕點擊時用 targetField() 自動判斷，
+      // 使用者打字打「我家」「這裡」這種字樣時，go 按鈕會直接指定 from，不要再用 targetField() 誤判
+      async function useCurrentLocation(target) {
         if (!navigator.geolocation) return say("這個瀏覽器不能取得位置，請改用「在地圖上點選」", true);
-        const ok = await UI.confirmLocation("要用你現在的位置當起點，查詢這附近的路線安全。");
+        const fieldName = target === from ? "起點" : "終點";
+        const ok = await UI.confirmLocation(`要用你現在的位置當${fieldName}，查詢路線安全。`);
         if (!ok) return say("已取消，沒有取得你的位置。");
         say("正在取得你現在的位置…（瀏覽器問你要不要分享位置時，請按「允許」）");
         navigator.geolocation.getCurrentPosition(
           (pos) => {
-            myPos = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: "你現在的位置" };
-            from.value = from.value.trim() && R.meansHere(from.value) ? from.value : "我現在的位置";
-            say(to.value.trim() ? "" : "好了！再輸入終點，或點常用地點");
-            if (to.value.trim()) go.click();
+            pinned[target === from ? "from" : "to"] = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: "你現在的位置" };
+            target.value = "我現在的位置";
+            const other = target === from ? to : from;
+            say(other.value.trim() ? "" : `好了！再${target === from ? "輸入終點" : "輸入起點"}，或點常用地點`);
+            if (from.value.trim() && to.value.trim()) go.click();
           },
           () => say("沒辦法取得位置（可能沒有允許分享位置），請改用「在地圖上點選」", true),
           { enableHighAccuracy: true, timeout: 10000 },
         );
-      });
-      from.addEventListener("input", () => (myPos = null));
+      }
+      me.addEventListener("click", () => useCurrentLocation(targetField()));
+      from.addEventListener("input", () => (pinned.from = null));
+      to.addEventListener("input", () => (pinned.to = null));
 
       function draw(r, notifyStop) {
         if (Math.abs(r.a.lat - r.b.lat) < 0.0003 && Math.abs(r.a.lon - r.b.lon) < 0.0003) {
@@ -259,25 +271,22 @@
         }
       }
 
-      go.addEventListener("click", async () => {
-        stopPick();
+      // go 按鈕跟「在地圖上點選」點完之後，都要做同一件事：起點終點各自優先用 pinned（定位／地圖點選），
+      // 沒有才去 locate() 打字的文字，兩邊都有了才真的查路線——寫成共用函式，兩條路徑共用同一份邏輯不會兜不起來
+      async function resolveAndRun() {
         if (!from.value.trim() || !to.value.trim()) return say("請輸入起點和終點，或點常用地點、「在地圖上點選」", true);
-        // 新的查詢先把舊結果收掉，才不會看到上一次的路線
         ctx.layer.clearLayers();
         result.replaceChildren();
         last = null;
         say("找地點中…");
         go.disabled = true;
         try {
-          // 起點寫「我家」「這裡」：改用手機定位（終點不行，因為定位只能拿到「現在」的位置）
-          if (!myPos && R.meansHere(from.value)) {
-            go.disabled = false;
-            return me.click();
-          }
-          if (R.meansHere(to.value)) return say("終點請輸入地名或地址（例：慈濟醫院、中山路100號），或用「在地圖上點選」", true);
-          const a = myPos || (await locate(from.value));
+          // 起點寫「我家」「這裡」：改用手機定位（終點不行，因為定位只能拿到「現在」的位置，當目的地沒有意義）
+          if (!pinned.from && R.meansHere(from.value)) return useCurrentLocation(from);
+          if (!pinned.to && R.meansHere(to.value)) return say("終點請輸入地名或地址（例：慈濟醫院、中山路100號），或用「在地圖上點選」／「用我現在的位置」", true);
+          const a = pinned.from || (await locate(from.value));
           if (!a) return say(notFound(from.value), true);
-          const b = await locate(to.value);
+          const b = pinned.to || (await locate(to.value));
           if (!b) return say(notFound(to.value), true);
           await run(a, b);
         } catch (err) {
@@ -285,28 +294,40 @@
         } finally {
           go.disabled = false;
         }
+      }
+      go.addEventListener("click", () => {
+        stopPick();
+        resolveAndRun();
       });
-      // 在地圖上點選：如果已經用「用我現在的位置當起點」設好起點，這裡就只要再點一個終點，不用重點兩次
+      // 在地圖上點選：只要求點「還沒定好的那一格」——如果起點已經用文字打好或用「用我現在的位置」定位過，
+      // 這裡就只要再點一個終點，不用兩格都重新點；兩格都已經有值的話，改成覆蓋使用者最後點進去的那一格
       pick.addEventListener("click", () => {
         if (pickHandler) return stopPick();
-        const startFromMyPos = !!myPos;
-        picked = startFromMyPos ? [Object.assign({ label: "你現在的位置" }, myPos)] : [];
+        const needs = [];
+        if (!from.value.trim()) needs.push(from);
+        if (!to.value.trim()) needs.push(to);
+        if (!needs.length) needs.push(lastField === to ? to : from);
         ctx.layer.clearLayers();
-        if (startFromMyPos) pin(picked[0], "起");
-        say(startFromMyPos ? "起點已經是你現在的位置，請在地圖上點終點" : "請在地圖上點起點");
+        // 另一格已經有定位／地圖點選過的座標：補畫圖釘，使用者點下一個點時才看得到兩點的相對位置
+        [from, to].forEach((f) => {
+          if (!needs.includes(f) && pinned[f === from ? "from" : "to"]) pin(pinned[f === from ? "from" : "to"], f === from ? "起" : "終");
+        });
+        let idx = 0;
+        const label = (f) => (f === from ? "起點" : "終點");
+        say(`請在地圖上點${label(needs[0])}`);
         pick.textContent = "取消點選";
         ctx.map.getContainer().classList.add("is-picking");
         UI.showMap(ctx.map.getContainer()); // 路線面板在地圖右邊或下面，捲過去才點得到
         pickHandler = (e) => {
-          const p = { lat: e.latlng.lat, lon: e.latlng.lng };
-          picked.push(p);
-          p.label = picked.length === 1 ? "地圖上點的起點" : "地圖上點的終點";
-          pin(p, picked.length === 1 ? "起" : "終");
-          if (picked.length === 1) return say("請在地圖上點終點");
+          const field = needs[idx];
+          const p = { lat: e.latlng.lat, lon: e.latlng.lng, label: `地圖上點的${label(field)}` };
+          pinned[field === from ? "from" : "to"] = p;
+          field.value = `${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`;
+          pin(p, field === from ? "起" : "終");
+          idx++;
+          if (idx < needs.length) return say(`請在地圖上點${label(needs[idx])}`);
           stopPick();
-          if (!startFromMyPos) from.value = `${picked[0].lat.toFixed(5)}, ${picked[0].lon.toFixed(5)}`;
-          to.value = `${picked[picked.length - 1].lat.toFixed(5)}, ${picked[picked.length - 1].lon.toFixed(5)}`;
-          run(picked[0], picked[picked.length - 1]);
+          resolveAndRun();
         };
         ctx.map.on("click", pickHandler);
       });
@@ -318,7 +339,8 @@
         from.value = "";
         to.value = "";
         last = null;
-        myPos = null;
+        pinned.from = null;
+        pinned.to = null;
         say("");
       });
       [from, to].forEach((el) => el.addEventListener("keydown", (e) => {
