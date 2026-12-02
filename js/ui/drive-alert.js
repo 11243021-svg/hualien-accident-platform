@@ -1,0 +1,83 @@
+// 行車中警示：開車途中持續定位，快到歷史事故熱點就跳出卡片＋念出來。
+// 跟「查路線看整段統計」是互補，不是取代——查完路線後才能開啟，用同一份危險段資料。
+// 語音優先用克隆聲音零件拼接（檔案還沒備齊前，自動退回瀏覽器內建語音合成）。
+(function (root) {
+  const UI = root.HotUI;
+  const R = root.HotRoute;
+
+  function speakBrowserTTS(text) {
+    if (!("speechSynthesis" in window)) return false;
+    try {
+      window.speechSynthesis.cancel(); // 上一句還沒講完就被新的蓋過去，避免疊在一起
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-TW";
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // 克隆聲音零件拼接播放：voiceClips 備好之後接這裡（{ play(text): Promise<boolean> }），
+  // 回傳 false 代表零件不齊全，呼叫端會自動退回瀏覽器語音，不會整個啞掉。
+  function speak(text, enabled) {
+    if (!enabled) return;
+    const clips = root.HotVoiceClips;
+    if (clips && typeof clips.play === "function") {
+      Promise.resolve(clips.play(text)).then((ok) => {
+        if (!ok) speakBrowserTTS(text);
+      });
+      return;
+    }
+    speakBrowserTTS(text);
+  }
+
+  UI.driveAlert = {
+    // ctx：{ line（目前路線座標）, segs（R.dangerSegments 切好的危險段）, accidents()（沿線車禍，算死傷明細用）,
+    //       periodLabel()：目前篩選的統計期間文字（跟卡片上「這段路線沿線發生過…」用同一份，沒給就用預設文字）,
+    //       voiceEnabled()：設定裡是否開語音, onAlert(text, hit)：跳出警示卡片, onStatus(text, err)：狀態列文字,
+    //       onStopped()：定位失敗持續發生、系統自己收掉行車提醒時呼叫，讓外層按鈕狀態跟著同步 }
+    start(ctx) {
+      if (!navigator.geolocation) {
+        ctx.onStatus("這個瀏覽器不支援持續定位，無法開啟行車提醒", true);
+        return null;
+      }
+      const warned = new Set();
+      let stopped = false;
+      function clearUp() {
+        if (stopped) return;
+        stopped = true;
+        navigator.geolocation.clearWatch(watchId);
+        try {
+          window.speechSynthesis && window.speechSynthesis.cancel();
+        } catch (e) {
+          /* 不支援語音合成就算了 */
+        }
+      }
+      const watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          // 定位精度太差（例如剛開 GPS、訊號不好）先不判斷，寧可晚一點提醒也不要亂跳假警報
+          if (pos.coords.accuracy && pos.coords.accuracy > 80) return;
+          const p = [pos.coords.latitude, pos.coords.longitude];
+          const hit = R.nextDangerAhead(p, ctx.line, ctx.segs, warned, { lookaheadM: 400, offRouteRadius: 60 });
+          if (!hit) return;
+          hit.indices.forEach((i) => warned.add(i)); // 整個危險區間都標記，同一段路不會連環跳好幾次
+          const detail = R.segmentDetail(hit.segment, ctx.accidents(), 30);
+          const text = R.dangerAlertText(detail, ctx.periodLabel ? ctx.periodLabel() : "");
+          ctx.onAlert(text, hit);
+          speak(text, ctx.voiceEnabled());
+        },
+        () => {
+          // 持續定位失敗（例如使用者收回定位授權）：自己收掉，不要讓按鈕卡在「停止行車提醒」卻其實已經沒在追蹤
+          clearUp();
+          ctx.onStatus("無法取得即時定位（可能沒有允許分享位置），行車提醒已停止", true);
+          if (ctx.onStopped) ctx.onStopped();
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 },
+      );
+      ctx.onStatus("行車提醒已開啟：持續定位中，快到歷史事故熱點會跳出提醒");
+      return { stop: clearUp };
+    },
+  };
+})(this);

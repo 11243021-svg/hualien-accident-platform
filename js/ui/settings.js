@@ -8,8 +8,9 @@
     font: { label: "字的大小", items: [["normal", "標準"], ["large", "大"], ["xlarge", "特大"]] },
     theme: { label: "畫面風格", items: [["dark", "深色"], ["light", "淺色"], ["contrast", "高對比"]] },
     cvd: { label: "顏色", items: [["off", "標準", "紅色＝死亡、黃色＝受傷"], ["on", "色弱友善", "橘色菱形＝死亡、藍色圓點＝受傷（紅綠色弱也分得出來）"]] },
+    voice: { label: "行車語音提醒", items: [["on", "開啟", "開車查完路線後按「開始行車提醒」，快到歷史事故熱點會用語音提醒"], ["off", "關閉", "只顯示卡片，不出聲"]] },
   };
-  const DEFAULT = { mode: "full", font: "normal", theme: "dark", cvd: "off" };
+  const DEFAULT = { mode: "full", font: "normal", theme: "dark", cvd: "off", voice: "on" };
   const valid = (k, v) => OPTIONS[k].items.some(([x]) => x === v);
 
   function load() {

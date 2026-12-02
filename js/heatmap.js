@@ -2284,6 +2284,7 @@
       periodLabel: () => (hasYears() ? periodText() : ""),
       openCam: (c) => cameraLayer.open(c),
       incidents: () => Route.activeIncidents(data.detections, { demo: app.demo }),
+      voiceEnabled: () => settings.get().voice !== "off",
     });
     loginDialog = UI.login.bindDialog(
       $("loginDialog"),

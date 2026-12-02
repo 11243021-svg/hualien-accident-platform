@@ -300,9 +300,113 @@
     return { lat: median(cands.map((c) => c.ev.lat)), lon: median(cands.map((c) => c.ev.lon)), label };
   }
 
+  // ── 行車中警示：開車途中持續定位，前方快到歷史事故熱點時主動跳出提醒（跟「查路線看整段統計」是互補，不是取代） ──
+
+  // 路線每個頂點到起點的累積距離（公尺）
+  function routeProgress(line) {
+    const acc = [0];
+    for (let i = 1; i < line.length; i++) acc.push(acc[i - 1] + segLen(line[i - 1], line[i]));
+    return acc;
+  }
+
+  // 目前位置投影到路線上最近點，回傳沿路線的累積距離（公尺）；離路線太遠（超過 offRouteRadius）回 null
+  // （判斷「前方」用這個，而不是直接拿目前位置去比對全部車禍，才不會因為 GPS 飄移誤判、也比較省算力）
+  function progressAt(pos, line, offRouteRadius = 60) {
+    if (!line || line.length < 2) return null;
+    const cum = routeProgress(line);
+    let best = Infinity, bestProg = null;
+    for (let i = 1; i < line.length; i++) {
+      const a = line[i - 1], b = line[i];
+      const d = distToSegment(pos, a, b);
+      if (d < best) {
+        best = d;
+        const k = mPerDegLon(pos[0]);
+        const ax = (a[1] - pos[1]) * k, ay = (a[0] - pos[0]) * M_PER_DEG_LAT;
+        const bx = (b[1] - pos[1]) * k, by = (b[0] - pos[0]) * M_PER_DEG_LAT;
+        const dx = bx - ax, dy = by - ay;
+        const len2 = dx * dx + dy * dy;
+        const t = len2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
+        bestProg = cum[i - 1] + t * (cum[i] - cum[i - 1]);
+      }
+    }
+    return best <= offRouteRadius ? bestProg : null;
+  }
+
+  // dangerSegments() 切出來的每一小段依序排列，等於路線本身依序切開；補上每段在路線上的起訖累積距離
+  function withProgress(segs) {
+    let d = 0;
+    return segs.map((s) => {
+      const startM = d;
+      d += segLen(s.from, s.to);
+      return Object.assign({}, s, { startM, endM: d });
+    });
+  }
+
+  // 把連續相鄰的危險小段合併成一個「危險區間」：事故密集的路段常常連續好幾個 100 公尺小段都標成危險，
+  // 不合併的話開車經過時會連環跳好幾次警示、語音互相打斷——應該整段路只警示一次。
+  function mergeDangerZones(withP) {
+    const zones = [];
+    let cur = null;
+    withP.forEach((s, i) => {
+      if (!s.danger) return (cur = null);
+      if (cur && i === cur.lastIndex + 1) {
+        cur.to = s.to;
+        cur.endM = s.endM;
+        cur.indices.push(i);
+        cur.lastIndex = i;
+      } else {
+        cur = { from: s.from, to: s.to, startM: s.startM, endM: s.endM, indices: [i], lastIndex: i };
+        zones.push(cur);
+      }
+    });
+    return zones;
+  }
+
+  // 前方 lookaheadM 公尺內、還沒警示過的危險區間（取最近一個）；離開路線太遠（可能定位飄移、或已經不在這條路線上）就不判斷。
+  // 回傳的 indices 是整個區間涵蓋的所有小段編號，呼叫端要把全部標記成「已警示」，同一段路才不會再跳第二次。
+  function nextDangerAhead(pos, line, segs, warnedIdx, { lookaheadM = 400, offRouteRadius = 60 } = {}) {
+    const prog = progressAt(pos, line, offRouteRadius);
+    if (prog === null) return null;
+    const zones = mergeDangerZones(withProgress(segs));
+    for (const z of zones) {
+      if (warnedIdx && z.indices.some((i) => warnedIdx.has(i))) continue;
+      const ahead = z.startM - prog;
+      if (ahead >= -30 && ahead <= lookaheadM) {
+        return { indices: z.indices, segment: { from: z.from, to: z.to, danger: true }, distanceM: Math.max(0, Math.round(ahead)) };
+      }
+    }
+    return null;
+  }
+
+  // 某個危險區間附近的實際車禍明細（死傷人數、最常見的地點），警示文字跟語音都靠這個；
+  // 地點優先序跟 routeHazards 一致（spot ＞ roadKey ＞ place），同一份資料在「整段路統計」跟「行車警示」才會顯示一樣的地點名稱
+  function segmentDetail(seg, accidents, radius = 30) {
+    const near = (accidents || []).filter((a) => distToSegment([a.lat, a.lon], seg.from, seg.to) <= radius);
+    let deaths = 0, injuries = 0;
+    const roadCounts = new Map();
+    near.forEach((a) => {
+      deaths += a.deaths || 0;
+      injuries += a.injuries || 0;
+      const key = a.spot || a.roadKey || a.place || "";
+      if (key) roadCounts.set(key, (roadCounts.get(key) || 0) + 1);
+    });
+    const topRoad = [...roadCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+    return { count: near.length, deaths, injuries, road: topRoad ? topRoad[0] : "" };
+  }
+
+  // 警示文字（語音稿也是同一份）：有死亡紀錄用較強烈的語氣，純受傷紀錄語氣溫和一點，不要每次都用同一種強度喊。
+  // periodLabel 跟 summaryText 一樣由呼叫端依使用者目前篩選的期間傳入；沒給就預設「近五年」（資料本身涵蓋 110～114 年）。
+  function dangerAlertText(detail, periodLabel) {
+    const where = detail.road ? `前方${detail.road}` : "前方路段";
+    const period = periodLabel || "近五年";
+    if (detail.deaths > 0) return `${where}，${period}發生過${detail.count}起交通事故，造成${detail.deaths}人死亡，請務必減速慢行。`;
+    return `${where}，${period}發生過${detail.count}起交通事故，造成${detail.injuries}人受傷，請小心駕駛。`;
+  }
+
   const api = {
     normPlace, LANDMARKS, QUICK_PLACES, findLandmark, meansHere, placeVariants, localAddress, distToRoute, routeHazards, dangerSegments, camerasNear, summaryText, parseOsrm, parseNominatim,
     parseOsrmRoutes, activeIncidents, pickSafeRoute, routeAvoidMessage, ROUTE_AVOID_RADIUS,
+    progressAt, nextDangerAhead, segmentDetail, dangerAlertText, mergeDangerZones, withProgress,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.HotRoute = api;

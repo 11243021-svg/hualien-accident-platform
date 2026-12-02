@@ -38,6 +38,13 @@
       const me = button("用我現在的位置當起點");
       const pick = button("在地圖上點選");
       const clear = button("清除");
+      const drive = button("開始行車提醒", "auth__btn route__drive");
+      drive.hidden = true;
+      const driveMsg = UI.el("p", "route__drive-msg");
+      driveMsg.setAttribute("role", "status");
+      const driveAlertCard = UI.el("div", "route__drive-alert");
+      driveAlertCard.setAttribute("role", "alert"); // 比 status 更強勢，螢幕報讀使用者才不會錯過危險警示
+      driveAlertCard.hidden = true;
       // 常用地點：點一下就填進還空著的那一格
       let lastField = null; // 使用者最後點進去的那一格；沒點過就換終點（手抖點錯終點才改得回來）
       [from, to].forEach((el) => el.addEventListener("focus", () => (lastField = el)));
@@ -68,6 +75,41 @@
       let myPos = null; // 「用我現在的位置」拿到的座標
       let pickHandler = null;
       let last = null; // 上次查到的路線，篩選條件改變時重算
+      let driveSession = null; // 目前開啟中的行車提醒（R.nextDangerAhead 的持續定位），stop() 關掉
+
+      function stopDrive() {
+        if (driveSession) driveSession.stop();
+        driveSession = null;
+        drive.textContent = "開始行車提醒";
+        driveAlertCard.hidden = true;
+        driveMsg.textContent = "";
+        driveMsg.classList.remove("is-error"); // 上次可能是因為定位失敗才關掉，殘留的紅字樣式不該留到下一次的一般提示
+      }
+      drive.addEventListener("click", () => {
+        if (driveSession) return stopDrive();
+        if (!last) return;
+        driveSession = UI.driveAlert.start({
+          line: last.line,
+          segs: last.segs,
+          accidents: ctx.accidents,
+          periodLabel: ctx.periodLabel,
+          voiceEnabled: ctx.voiceEnabled || (() => true),
+          onAlert: (text) => {
+            driveAlertCard.hidden = false;
+            driveAlertCard.textContent = text;
+          },
+          onStatus: (text, err) => {
+            driveMsg.textContent = text;
+            driveMsg.classList.toggle("is-error", !!err);
+          },
+          // 定位持續失敗、driveAlert 自己收掉時，按鈕狀態要跟著同步，不能卡在「停止行車提醒」
+          onStopped: () => {
+            driveSession = null;
+            drive.textContent = "開始行車提醒";
+          },
+        });
+        if (driveSession) drive.textContent = "停止行車提醒";
+      });
       const say = (t, err) => {
         msg.textContent = t;
         msg.classList.toggle("is-error", !!err);
@@ -117,19 +159,26 @@
       });
       from.addEventListener("input", () => (myPos = null));
 
-      function draw(r) {
+      function draw(r, notifyStop) {
         if (Math.abs(r.a.lat - r.b.lat) < 0.0003 && Math.abs(r.a.lon - r.b.lon) < 0.0003) {
           ctx.layer.clearLayers();
           result.replaceChildren();
           return say("起點和終點是同一個地方，請換一個終點", true);
         }
+        // 篩選條件（期間、時段）改了會自動重畫：這種情況不能悄悄關掉行車提醒，要明確告知，
+        // 不然使用者還以為系統繼續在背後追蹤，其實已經停了
+        const wasDriving = !!driveSession;
+        stopDrive();
+        if (wasDriving && notifyStop) driveMsg.textContent = "篩選條件已改變，行車提醒已關閉，請重新按「開始行車提醒」。";
         ctx.layer.clearLayers();
         const pts = ctx.accidents();
         const h = R.routeHazards(r.line, pts, 30);
+        const segs = R.dangerSegments(r.line, h.points, { radius: 30, threshold: "auto" });
+        r.segs = segs; // 存起來給「開始行車提醒」重用，不用重算一次
         // 先畫一條深色寬線墊底，再畫白邊、彩色線：路線在滿滿的車禍點上也看得清楚（色弱也看得出粗細）
         L.polyline(r.line, Object.assign({ color: "#0b0f14", weight: 13, opacity: 0.85, interactive: false }, ctx.lineOpts)).addTo(ctx.layer);
         L.polyline(r.line, Object.assign({ color: "#ffffff", weight: 9, opacity: 0.95, interactive: false }, ctx.lineOpts)).addTo(ctx.layer);
-        R.dangerSegments(r.line, h.points, { radius: 30, threshold: "auto" }).forEach((s) => {
+        segs.forEach((s) => {
           L.polyline([s.from, s.to], Object.assign({ color: s.danger ? "#ff4fd8" : "#1f9d87", weight: s.danger ? 7 : 5, opacity: 1, dashArray: s.danger ? "10 6" : null, interactive: false }, ctx.lineOpts)).addTo(ctx.layer);
         });
         pin(r.a, "起");
@@ -140,6 +189,9 @@
         if (avoidMsg) result.append(UI.el("p", "route__avoid" + (r.avoid.allBlocked ? " is-warn" : ""), avoidMsg));
         result.append(UI.el("p", "route__sum", R.summaryText(h, ctx.periodLabel())));
         result.append(UI.el("p", "route__meta", `開車約 ${r.km} 公里、${r.minutes} 分鐘；粉紫色虛線＝這條路上車禍特別密集的路段`));
+        drive.hidden = false;
+        result.append(drive, driveMsg, driveAlertCard);
+        result.append(UI.el("p", "route__drive-note", "開啟後會持續定位，快到前面統計的危險路段時跳出提醒（視覺＋語音），離開這個頁面或按「停止行車提醒」就會關掉。"));
         if (ctx.safety) UI.safetyLines(result, h.points, ctx.safety());
         if (h.top.length) {
           result.append(UI.el("h3", "search__h", "沿路最常出事的地點"));
@@ -246,6 +298,7 @@
       });
       clear.addEventListener("click", () => {
         stopPick();
+        stopDrive();
         ctx.layer.clearLayers();
         result.replaceChildren();
         from.value = "";
@@ -261,10 +314,11 @@
       return {
         // 篩選條件（期間、時段）改了：沿線車禍跟著重算
         refresh() {
-          if (last) draw(last);
+          if (last) draw(last, true);
         },
         hide() {
           stopPick();
+          stopDrive(); // 離開這個頁面就不該繼續在背景定位
         },
       };
     },
