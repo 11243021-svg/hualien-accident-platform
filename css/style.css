@@ -428,12 +428,16 @@ select:disabled { opacity: 0.5; cursor: not-allowed; }
 /* 路線安全面板 */
 .route__input { width: 100%; margin-bottom: 6px; box-sizing: border-box; }
 .route__btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
-/* 查路線／用我現在的位置／在地圖上點選／清除／開始行車提醒：原本太小容易按錯，加大到至少 44px 的觸控區 */
-.route__btns .auth__btn, .route__drive { min-height: 44px; padding: 8px 18px; font-size: 0.95rem; }
-.route__quick .chip, .route__suggest .chip { min-height: 38px; padding: 6px 12px 6px 16px; font-size: 0.92rem; }
+/* 查路線／用我現在的位置／在地圖上點選／清除／開始行車提醒：原本太小容易按錯，大幅加大且加粗，看起來要明顯是個按鈕 */
+.route__btns .auth__btn, .route__btns .search__go, .route__btns .search__clear, .route__drive {
+  min-height: 56px; padding: 12px 22px; font-size: 1.1rem; font-weight: 700;
+  border-width: 2px; border-radius: 14px; flex: 1 1 auto; box-sizing: border-box;
+}
+.route__quick .chip, .route__suggest .chip { min-height: 44px; padding: 8px 16px 8px 18px; font-size: 1rem; font-weight: 600; border-width: 2px; }
 @media (max-width: 600px) {
-  .route__btns .auth__btn, .route__drive { min-height: 48px; font-size: 1rem; flex: 1 1 auto; }
-  .route__quick .chip, .route__suggest .chip { min-height: 42px; font-size: 0.95rem; }
+  .route__btns { gap: 10px; }
+  .route__btns .auth__btn, .route__btns .search__go, .route__btns .search__clear, .route__drive { min-height: 60px; font-size: 1.15rem; width: 100%; }
+  .route__quick .chip, .route__suggest .chip { min-height: 46px; font-size: 1.02rem; }
 }
 .route__msg { margin: 4px 0; font-size: 0.82rem; color: var(--text-mut); min-height: 1em; }
 .route__msg.is-error { color: var(--c-alert); }
@@ -1041,7 +1045,7 @@ html[data-cvd="on"] .dot--injury { background: #5aa9ff !important; }
 /* 手機：句子、按鈕不被切斷 */
 @media (max-width: 600px) {
   .rank-opts { font-size: 0.9rem; }
-  .route__btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .route__btns { display: grid; grid-template-columns: 1fr; gap: 10px; } /* 單欄堆疊，按鈕才能各自全寬、夠大夠好按 */
   .ana-tabs { border-radius: 14px; }
 }
 /* ===== 列印：白底、只印數字、排行、分析圖，可以貼公布欄 ===== */
