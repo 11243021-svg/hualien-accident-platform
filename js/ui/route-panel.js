@@ -67,14 +67,49 @@
       });
       const msg = UI.el("p", "route__msg");
       msg.setAttribute("role", "status");
+      const suggestBox = UI.el("div", "route__suggest");
       const result = UI.el("div", "route__result");
       const row = UI.el("div", "route__btns");
       row.append(go, me, pick, clear);
       body.replaceChildren(
         UI.el("p", "search__hint", "輸入起點和終點（地名、地址都可以），或用「用我現在的位置」「在地圖上點選」——起點終點都能自由混搭這三種方式，看看沿路過去哪裡最常出事。"),
-        list, from, to, quick, row, msg, result,
+        list, from, to, quick, row, msg, suggestBox, result,
         UI.el("p", "route__note", "依過去車禍紀錄提醒，不是即時路況或導航；路線與地名查詢使用 OpenStreetMap／OSRM 公開服務，偶爾較慢。"),
       );
+
+      // 查不到時「你是不是要找」：從真實路名、常用地點裡挑最像的幾個（跟上方大搜尋欄位的拼字容錯用同一套邏輯）。
+      // 路名跟地標分開比對：suggestRoads() 會把查詢開頭的「花蓮」去掉再比路名，但地標名稱本身就寫「花蓮火車站」這種含地名的全名，
+      // 直接套 suggestRoads 兩邊對不起來（「火車站」vs「花蓮火車站」差 2 個字，超出容錯範圍），所以地標改用原字比編輯距離。
+      function suggestPlaces(text) {
+        const HR = root.HotRoads;
+        if (!HR) return [];
+        const roadNames = [...new Set((ctx.allAccidents() || []).map((a) => a.road).filter(Boolean))];
+        const roadSug = HR.suggestRoads(text, roadNames, 3);
+        const q = text.trim().slice(0, HR.QUERY_MAX);
+        const landmarkNames = [...new Set(R.LANDMARKS.flatMap((lm) => lm.names))];
+        const landmarkSug = q.length < 2 ? [] : landmarkNames
+          .map((name) => ({ name, dist: HR.editDistance(q, name) }))
+          .filter((x) => x.dist <= Math.max(1, Math.floor(q.length / 3)))
+          .sort((a, b) => a.dist - b.dist)
+          .slice(0, 3)
+          .map((x) => x.name);
+        return [...new Set([...roadSug, ...landmarkSug])].slice(0, 3);
+      }
+      function showSuggestions(names, field) {
+        suggestBox.replaceChildren();
+        if (!names.length) return;
+        suggestBox.append(UI.el("span", "route__suggest-label", "你是不是要找："));
+        names.forEach((name) => {
+          const b = button(name, "chip route__chip");
+          b.addEventListener("click", () => {
+            field.value = name;
+            pinned[field === from ? "from" : "to"] = null;
+            suggestBox.replaceChildren();
+            if (from.value.trim() && to.value.trim()) go.click();
+          });
+          suggestBox.append(b);
+        });
+      }
 
       // pinned.from / pinned.to：這一格是不是已經用「用我現在的位置」或「在地圖上點選」定好座標了（{lat,lon,label}）；
       // 使用者自己打字就會清掉，查詢時優先用 pinned，沒有才去 locate() 打字的文字
@@ -83,11 +118,21 @@
       let last = null; // 上次查到的路線，篩選條件改變時重算
       let driveSession = null; // 目前開啟中的行車提醒（R.nextDangerAhead 的持續定位），stop() 關掉
 
-      function stopDrive() {
-        if (driveSession) driveSession.stop();
+      let myMarker = null; // 行車提醒開著時，標出「你目前在哪裡」的藍色脈動圖釘
+      // 使用者按「停止」、跟 GPS 持續失敗時 driveAlert 自己收掉，都要恢復成同一種「沒在追蹤」的畫面狀態；
+      // 寫成共用函式，之前只有「按停止」那條路徑會清掉定位圖釘，自動收掉那條忘了清，圖釘留在地圖上不會消失
+      function resetDriveUI() {
         driveSession = null;
         drive.textContent = "開始行車提醒";
         driveAlertCard.hidden = true;
+        if (myMarker) {
+          ctx.layer.removeLayer(myMarker);
+          myMarker = null;
+        }
+      }
+      function stopDrive() {
+        if (driveSession) driveSession.stop();
+        resetDriveUI();
         driveMsg.textContent = "";
         driveMsg.classList.remove("is-error"); // 上次可能是因為定位失敗才關掉，殘留的紅字樣式不該留到下一次的一般提示
       }
@@ -105,21 +150,40 @@
           accidents: ctx.accidents,
           periodLabel: ctx.periodLabel,
           voiceEnabled: ctx.voiceEnabled || (() => true),
+          // 下面三個 callback 都先擋掉「已經按了停止之後才慢慢回來」的那一次：clearWatch() 不會取消已經在路上的
+          // 回呼，不擋的話警示卡片、狀態文字、定位圖釘都可能在使用者按停止之後又莫名其妙冒出來、永遠清不掉
           onAlert: (text) => {
+            if (!driveSession) return;
             driveAlertCard.hidden = false;
             driveAlertCard.textContent = text;
           },
+          // 都問定位授權了，至少要在地圖上標出「你現在在哪裡」，不是只在背後默默判斷
+          onPosition: (p) => {
+            if (!driveSession) return;
+            const latlng = [p[0], p[1]];
+            if (myMarker) return myMarker.setLatLng(latlng);
+            myMarker = L.marker(latlng, {
+              icon: L.divIcon({ className: "route-pin route-pin--me", html: UI.el("span", null, "你"), iconSize: [26, 26] }),
+              keyboard: false,
+              zIndexOffset: 500,
+            }).addTo(ctx.layer);
+          },
           onStatus: (text, err) => {
+            if (!driveSession) return;
             driveMsg.textContent = text;
             driveMsg.classList.toggle("is-error", !!err);
           },
           // 定位持續失敗、driveAlert 自己收掉時，按鈕狀態要跟著同步，不能卡在「停止行車提醒」
-          onStopped: () => {
-            driveSession = null;
-            drive.textContent = "開始行車提醒";
-          },
+          onStopped: resetDriveUI, // 不清 driveMsg：onStatus 剛顯示的錯誤原因要留著，不是悄悄恢復成空白
         });
-        if (driveSession) drive.textContent = "停止行車提醒";
+        if (driveSession) {
+          drive.textContent = "停止行車提醒";
+          driveMsg.textContent = "行車提醒已開啟：持續定位中，快到歷史事故熱點會跳出提醒";
+          driveMsg.classList.remove("is-error");
+        } else {
+          driveMsg.textContent = "這個瀏覽器不支援持續定位，無法開啟行車提醒";
+          driveMsg.classList.add("is-error");
+        }
       });
       const say = (t, err) => {
         msg.textContent = t;
@@ -277,6 +341,7 @@
         if (!from.value.trim() || !to.value.trim()) return say("請輸入起點和終點，或點常用地點、「在地圖上點選」", true);
         ctx.layer.clearLayers();
         result.replaceChildren();
+        suggestBox.replaceChildren();
         last = null;
         say("找地點中…");
         go.disabled = true;
@@ -285,9 +350,15 @@
           if (!pinned.from && R.meansHere(from.value)) return useCurrentLocation(from);
           if (!pinned.to && R.meansHere(to.value)) return say("終點請輸入地名或地址（例：慈濟醫院、中山路100號），或用「在地圖上點選」／「用我現在的位置」", true);
           const a = pinned.from || (await locate(from.value));
-          if (!a) return say(notFound(from.value), true);
+          if (!a) {
+            showSuggestions(suggestPlaces(from.value), from);
+            return say(notFound(from.value), true);
+          }
           const b = pinned.to || (await locate(to.value));
-          if (!b) return say(notFound(to.value), true);
+          if (!b) {
+            showSuggestions(suggestPlaces(to.value), to);
+            return say(notFound(to.value), true);
+          }
           await run(a, b);
         } catch (err) {
           say(err.message, true);
@@ -336,6 +407,7 @@
         stopDrive();
         ctx.layer.clearLayers();
         result.replaceChildren();
+        suggestBox.replaceChildren();
         from.value = "";
         to.value = "";
         last = null;

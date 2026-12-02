@@ -443,6 +443,8 @@ select:disabled { opacity: 0.5; cursor: not-allowed; }
 .route__item { background: none; border: none; padding: 2px 0; color: var(--text); text-align: left; font: inherit; font-size: 0.86rem; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; min-height: 28px; }
 .route__item:hover { color: var(--accent); }
 .route-pin span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #48c3ac; color: #10151d; font-weight: 700; font-size: 0.8rem; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); }
+.route-pin--me span { background: #3b82f6; color: #fff; animation: route-pin-pulse 1.8s ease-in-out infinite; }
+@keyframes route-pin-pulse { 0%, 100% { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(59, 130, 246, 0.6); } 50% { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 0 8px rgba(59, 130, 246, 0); } }
 .leaflet-container.is-picking { cursor: crosshair; }
 
 /* AI 轄區分析視窗 */
@@ -472,6 +474,8 @@ select:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .route__quick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 2px 0 8px; }
 .route__quick-label { font-size: 0.8rem; color: var(--text-dim); }
+.route__suggest { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -2px 0 8px; }
+.route__suggest-label { font-size: 0.8rem; color: var(--text-dim); }
 .route__chip { cursor: pointer; }
 
 /* 新手提示 */

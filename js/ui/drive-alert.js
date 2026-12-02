@@ -37,12 +37,11 @@
     // ctx：{ line（目前路線座標）, segs（R.dangerSegments 切好的危險段）, accidents()（沿線車禍，算死傷明細用）,
     //       periodLabel()：目前篩選的統計期間文字（跟卡片上「這段路線沿線發生過…」用同一份，沒給就用預設文字）,
     //       voiceEnabled()：設定裡是否開語音, onAlert(text, hit)：跳出警示卡片, onStatus(text, err)：狀態列文字,
+    //       onPosition(p, accuracy)：每次定位更新都會呼叫（不管精度夠不夠），讓畫面上能標出「你目前在哪裡」,
     //       onStopped()：定位失敗持續發生、系統自己收掉行車提醒時呼叫，讓外層按鈕狀態跟著同步 }
     start(ctx) {
-      if (!navigator.geolocation) {
-        ctx.onStatus("這個瀏覽器不支援持續定位，無法開啟行車提醒", true);
-        return null;
-      }
+      // 回傳 null 就代表沒開成功：跟上面同樣的理由，這裡不呼叫 ctx.onStatus，交給呼叫端看回傳值自己顯示錯誤
+      if (!navigator.geolocation) return null;
       const warned = new Map(); // 小段編號 → 警示當下的時間；R.nextDangerAhead 會依距離或冷卻時間自動解除
       let stopped = false;
       function clearUp() {
@@ -57,9 +56,10 @@
       }
       const watchId = navigator.geolocation.watchPosition(
         (pos) => {
-          // 定位精度太差（例如剛開 GPS、訊號不好）先不判斷，寧可晚一點提醒也不要亂跳假警報
-          if (pos.coords.accuracy && pos.coords.accuracy > 80) return;
           const p = [pos.coords.latitude, pos.coords.longitude];
+          if (ctx.onPosition) ctx.onPosition(p, pos.coords.accuracy); // 不管精度夠不夠，先讓畫面標出目前位置
+          // 定位精度太差（例如剛開 GPS、訊號不好）才不判斷危險段，寧可晚一點提醒也不要亂跳假警報
+          if (pos.coords.accuracy && pos.coords.accuracy > 80) return;
           const hit = R.nextDangerAhead(p, ctx.line, ctx.segs, warned, { lookaheadM: 400, offRouteRadius: 60 });
           if (!hit) return;
           hit.indices.forEach((i) => warned.set(i, Date.now())); // 整個危險區間都標記，同一段路不會連環跳好幾次
@@ -76,7 +76,9 @@
         },
         { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 },
       );
-      ctx.onStatus("行車提醒已開啟：持續定位中，快到歷史事故熱點會跳出提醒");
+      // 「行車提醒已開啟」這句不在這裡呼叫 ctx.onStatus：這裡還在 start() 執行中、呼叫端的 driveSession 變數
+      // 要等這個函式整個 return 完才會被賦值，這時候呼叫 onStatus 的話，呼叫端根本沒辦法用 driveSession 判斷
+      // 「這次呼叫是不是還算數」（擋掉按了停止之後才慢慢回來的回呼用的那個判斷）——交給呼叫端在拿到回傳值之後自己顯示
       return { stop: clearUp };
     },
   };

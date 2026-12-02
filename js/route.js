@@ -408,11 +408,12 @@
 
   // 警示文字（語音稿也是同一份）：有死亡紀錄用較強烈的語氣，純受傷紀錄語氣溫和一點，不要每次都用同一種強度喊。
   // periodLabel 跟 summaryText 一樣由呼叫端依使用者目前篩選的期間傳入；沒給就預設「近五年」（資料本身涵蓋 110～114 年）。
+  // 結尾用詞不特別指「駕駛」：這個功能走路、騎車、開車都可能用到，用「慢行」這種路況標誌常見的中性字眼，三種情境都適用
   function dangerAlertText(detail, periodLabel) {
     const where = detail.road ? `前方${detail.road}` : "前方路段";
     const period = periodLabel || "近五年";
-    if (detail.deaths > 0) return `${where}，${period}發生過${detail.count}起交通事故，造成${detail.deaths}人死亡，請務必減速慢行。`;
-    return `${where}，${period}發生過${detail.count}起交通事故，造成${detail.injuries}人受傷，請小心駕駛。`;
+    if (detail.deaths > 0) return `${where}，${period}發生過${detail.count}起交通事故，造成${detail.deaths}人死亡，請提高警覺、務必小心慢行。`;
+    return `${where}，${period}發生過${detail.count}起交通事故，造成${detail.injuries}人受傷，請小心慢行。`;
   }
 
   const api = {
