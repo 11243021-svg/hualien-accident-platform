@@ -144,6 +144,14 @@
         const ok = await UI.confirmLocation("開始行車提醒後，會持續取得你的位置，用來判斷快不快到前面統計的危險路段。");
         drivePending = false;
         if (!ok || driveSession) return; // 使用者取消，或等確認視窗開著的時候已經用別的方式啟動了
+        // 一併問瀏覽器系統通知授權：這樣分頁切到背景、甚至螢幕鎖定時還是跳得出來；使用者拒絕也不影響原本的視覺＋語音提醒
+        if ("Notification" in window && Notification.permission === "default") {
+          try {
+            await Notification.requestPermission();
+          } catch (e) {
+            /* 部分瀏覽器對這個 API 的回傳格式不同、或使用者忽略提示，都不影響後續啟動 */
+          }
+        }
         driveSession = UI.driveAlert.start({
           line: last.line,
           segs: last.segs,
@@ -178,7 +186,10 @@
         });
         if (driveSession) {
           drive.textContent = "停止行車提醒";
-          driveMsg.textContent = "行車提醒已開啟：持續定位中，快到歷史事故熱點會跳出提醒";
+          const notified = "Notification" in window && Notification.permission === "granted";
+          driveMsg.textContent = notified
+            ? "行車提醒已開啟：持續定位中，快到歷史事故熱點會跳出提醒（含瀏覽器系統通知）"
+            : "行車提醒已開啟：持續定位中，快到歷史事故熱點會跳出提醒";
           driveMsg.classList.remove("is-error");
         } else {
           driveMsg.textContent = "這個瀏覽器不支援持續定位，無法開啟行車提醒";

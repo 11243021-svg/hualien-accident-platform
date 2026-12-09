@@ -19,6 +19,18 @@
     }
   }
 
+  // 瀏覽器系統通知：分頁沒在前景、甚至被切到背景分頁時，也能用作業系統層級的通知跳出來提醒。
+  // 權限要使用者先同意過（在開始行車提醒時一併問），這裡只負責「有權限就發、沒有就安靜跳過」，不自己要求授權。
+  function notifyBrowser(text) {
+    if (!("Notification" in window)) return;
+    if (Notification.permission !== "granted") return;
+    try {
+      new Notification("危險路段提醒", { body: text, tag: "hotx-drive-alert" });
+    } catch (e) {
+      /* 部分瀏覽器/情境建立 Notification 會丟例外（例如行動版 Chrome 要求走 ServiceWorker），安靜忽略即可 */
+    }
+  }
+
   // 克隆聲音零件拼接播放：voiceClips 備好之後接這裡（{ play(text): Promise<boolean> }），
   // 回傳 false 代表零件不齊全，呼叫端會自動退回瀏覽器語音，不會整個啞掉。
   function speak(text, enabled) {
@@ -67,6 +79,7 @@
           const text = R.dangerAlertText(detail, ctx.periodLabel ? ctx.periodLabel() : "");
           ctx.onAlert(text, hit);
           speak(text, ctx.voiceEnabled());
+          notifyBrowser(text);
         },
         () => {
           // 持續定位失敗（例如使用者收回定位授權）：自己收掉，不要讓按鈕卡在「停止行車提醒」卻其實已經沒在追蹤
